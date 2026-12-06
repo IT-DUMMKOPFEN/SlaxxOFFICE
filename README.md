@@ -15,8 +15,8 @@ SlaxxOFFICE vereint die vier Grundbausteine aller gängigen Office-Pakete in **e
 |---|---|---|
 | 1 | Grundgerüst, Oberfläche, Tag/Nacht, Deutsch/English, Hilfe, Info, Geschichte, **Text Editor** | ✅ fertig |
 | 2 | **Word Editor** (.docx/.odt), Rechtschreibprüfung für alle europäischen Sprachen, AutoKorrektur, PDF-Export | ✅ fertig |
-| 3 | **Kalkulator** – Tabellenkalkulation (.xlsx/.ods/.csv), Formeln, Diagramme | 🔜 |
-| 4 | **Presenter** (.pptx/.odp), einfache Übergänge, Vollbild-Vortrag | 🔜 |
+| 3 | **Kalkulator** – Tabellenkalkulation (.xlsx/.ods/.csv), Formeln, Diagramme, PDF-Export | ✅ fertig |
+| 4 | **Presenter** (.pptx/.odp), einfache Übergänge, Vollbild-Vortrag, Referentenansicht, PDF-Export | ✅ fertig |
 
 ### Download
 Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (sobald eine Version getaggt ist), Zwischenstände als *Artifacts* bei den [Actions](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/actions).
@@ -51,6 +51,19 @@ xattr -cr /Applications/SlaxxOFFICE.app
   - **Rechtschreibprüfung** mit Vorschlägen per Rechtsklick und Benutzerwörterbuch: Deutsch (DE/AT/CH) und Englisch (US/UK) eingebaut, **über 40 weitere europäische Sprachen** werden bei Bedarf einmalig geladen; die Sprache eines Dokuments wird automatisch erkannt
   - **AutoKorrektur** (Satzanfang, ZWei GRoßbuchstaben, Tippfehler, „…“-Anführungszeichen, ©, …, →, Gedankenstrich) – mit Rücktaste rückgängig
   - Suchen & Ersetzen mit Regex, Wort- und Zeichenzähler, Zoom
+- **Kalkulator**
+  - Öffnen und Speichern von **.xlsx** (Excel), **.ods** (OpenOffice/LibreOffice), **.csv/.tsv**, Export als **PDF**
+  - Eigene Formel-Engine mit rund **100 Funktionen** – auf Deutsch mit deutschen Namen (SUMME, WENN, SVERWEIS, ZÄHLENWENN …) und `;`, auf Englisch im Excel-Stil; Bezüge per Mausklick, Blattbezüge, absolute Bezüge, Zirkelbezug-Erkennung
+  - Zahlenformate (Zahl, Währung €/$/£/CHF, Prozent, Datum, Uhrzeit), Eingabe von „12 €“, „19 %“ oder „24.12.2026“ wird erkannt
+  - Ausfüllkästchen mit Reihen, Kopieren/Einfügen mit Excel und LibreOffice, Zeilen/Spalten einfügen und löschen, Breite per Doppelklick anpassen, mehrere Blätter
+  - Sortieren, Filter, AutoSumme, Summe/Mittelwert/Anzahl in der Statusleiste
+  - **Diagramme**: Säulen, Balken, Linie, Fläche, Kreis – verschieben, Größe ändern, live aktualisiert
+- **Presenter**
+  - Öffnen und Speichern von **.pptx** (PowerPoint) und **.odp** (Impress), Export als **PDF**; beim Import werden Folienmaster, Layouts, Designfarben und Notizen berücksichtigt
+  - Folien-Layouts (Titel, Titel+Inhalt, Zwei Inhalte, Abschnitt, Nur Titel, Leer), 16:9 oder 4:3, Folien per Ziehen sortieren
+  - Textfelder mit Formatierung und Aufzählungen, Bilder, Formen (Rechteck, abgerundet, Ellipse, Dreieck, Raute, Pfeil, Stern, Linie), Füllung/Rahmen, Einrasten an der Folienmitte
+  - **Einfache Übergänge**: Überblenden, Schieben, Wischen, Zoom – werden auch in PowerPoint/Impress übernommen
+  - **Vollbild-Vortrag** (F5) mit Schwarzbild (B) und **Referentenansicht** (P) mit nächster Folie, Notizen und Vortragszeit
 - **Hilfe**, Tastenkürzel, **Geschichte der Office-Programme** (von der Schreibmaschine über VisiCalc, WordStar, GEOS auf dem C64 und StarWriter bis heute), Info-Seite mit Lizenzen
 - Dateien per Drag & Drop öffnen, Nachfrage bei ungespeicherten Änderungen
 
@@ -62,11 +75,11 @@ npm run dev          # App im Entwicklungsmodus starten
 npm run build        # App bauen
 npm run web          # nur die Oberfläche im Browser (http://localhost:5173)
 npm run check        # Typprüfung
-node --experimental-strip-types tests/text.test.ts   # Tests
+npm test             # Tests (Text Editor, Formel-Engine, Zahlenformate)
 ```
 Die GitHub-Action `.github/workflows/build.yml` baut bei jedem Push alle drei Versionen und bei einem Tag `v*` ein Release.
 
-Technik: **Tauri 2** (Rust) + **Svelte 5** + TypeScript · Text Editor: **CodeMirror 6** · Word Editor: **Tiptap/ProseMirror**, eigene DOCX/ODT-Leser, `docx` und `pdfmake` zum Schreiben · Rechtschreibung: **spellbook** (Hunspell-kompatibel, in Rust) mit Wörterbüchern aus [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (jeweils eigene Lizenz, siehe `src-tauri/dictionaries`).
+Technik: **Tauri 2** (Rust) + **Svelte 5** + TypeScript · Text Editor: **CodeMirror 6** · Word Editor: **Tiptap/ProseMirror**, eigene DOCX/ODT-Leser, `docx` und `pdfmake` zum Schreiben · Kalkulator: eigene Formel-Engine und eigene XLSX/ODS-Leser und -Schreiber · Presenter: eigener PPTX/ODP-Leser, **PptxGenJS** und eigener ODP-Schreiber · Rechtschreibung: **spellbook** (Hunspell-kompatibel, in Rust) mit Wörterbüchern aus [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (jeweils eigene Lizenz, siehe `src-tauri/dictionaries`).
 
 ---
 
@@ -77,15 +90,15 @@ SlaxxOFFICE combines the four building blocks of every office suite in **one** l
 ### Roadmap
 1. ✅ Shell, UI, day/night mode, German/English, help, about, history, **Text Editor**
 2. ✅ **Word Editor** (.docx/.odt), spell checking for all European languages, AutoCorrect, PDF export
-3. 🔜 **Calculator** – spreadsheet (.xlsx/.ods/.csv), formulas, charts
-4. 🔜 **Presenter** (.pptx/.odp), simple transitions, full-screen show
+3. ✅ **Calculator** – spreadsheet (.xlsx/.ods/.csv), formulas, charts, PDF export
+4. ✅ **Presenter** (.pptx/.odp), simple transitions, full-screen show, presenter view, PDF export
 
 ### Download
 Get the ready-to-run programs from **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (macOS Apple Silicon DMG, Windows installer/portable EXE, Linux AppImage/.deb).
 **macOS:** the app is not notarized – run once: `xattr -cr /Applications/SlaxxOFFICE.app`
 
 ### Features
-One app with four modules, start page, mixed tabs · day/night mode, German/English · **Text Editor** with case conversion (UPPER, lower, Sentence, Title, tOGGLE, camelCase, snake_case, kebab-case), line tools (sort, unique, remove empty, trim, reverse, shuffle, join), find & replace with regex, go to line, syntax highlighting for 60+ languages including **ACME, KickAssembler, ca65, 64tass, DASM** and **C64 BASIC V2**, multiple cursors, encodings (UTF-8/16, Windows-1252, ISO-8859-1/15, Mac Roman, CP850) and line endings (LF/CRLF/CR) · **Word Editor**: open/save .docx and .odt, export PDF/HTML/text, styles, fonts, colours, alignment, line spacing, lists, tables, pictures, links, page breaks, page setup with header/footer and page numbers, find & replace · **spell checking** with suggestions and a personal dictionary – German and English built in, 40+ further European languages downloaded on demand, document language detected automatically · **AutoCorrect** · built-in help, shortcuts, **history of office software** and license page.
+One app with four modules, start page, mixed tabs · day/night mode, German/English · **Text Editor** with case conversion (UPPER, lower, Sentence, Title, tOGGLE, camelCase, snake_case, kebab-case), line tools (sort, unique, remove empty, trim, reverse, shuffle, join), find & replace with regex, go to line, syntax highlighting for 60+ languages including **ACME, KickAssembler, ca65, 64tass, DASM** and **C64 BASIC V2**, multiple cursors, encodings (UTF-8/16, Windows-1252, ISO-8859-1/15, Mac Roman, CP850) and line endings (LF/CRLF/CR) · **Word Editor**: open/save .docx and .odt, export PDF/HTML/text, styles, fonts, colours, alignment, line spacing, lists, tables, pictures, links, page breaks, page setup with header/footer and page numbers, find & replace · **spell checking** with suggestions and a personal dictionary – German and English built in, 40+ further European languages downloaded on demand, document language detected automatically · **AutoCorrect** · **Calculator**: open/save .xlsx, .ods, .csv/.tsv, export PDF, own formula engine with ~100 functions (German function names in German mode), click-to-reference, number formats, fill handle, sort, filter, AutoSum, column/bar/line/area/pie charts · **Presenter**: open/save .pptx and .odp, export PDF, slide layouts, 16:9/4:3, text boxes, pictures, shapes, simple transitions (fade, push, wipe, zoom), full-screen show with black screen and presenter view (notes, next slide, elapsed time) · built-in help, shortcuts, **history of office software** and license page.
 
 ### Build
 ```

@@ -2,7 +2,7 @@
   import { t } from '../lib/i18n';
   import { icon } from '../lib/icons';
   import { settings, persist } from '../lib/state.svelte';
-  import { newDoc, openDialog, openPath, ready, type Kind } from '../lib/docs.svelte';
+  import { newDoc, openDialog, openPath, type Kind } from '../lib/docs.svelte';
   import { baseName } from '../lib/platform';
 
   const kinds: Kind[] = ['text', 'word', 'calc', 'present'];
@@ -24,7 +24,7 @@
       {#each kinds as k}
         <button class="start-card k-{k}" onclick={() => newDoc(k)}>
           <span class="sc-icon">{@html icon(k)}</span>
-          <span class="sc-title">{t(shortcut(k))}{#if !ready[k]}<em class="soon-badge">{settings.lang === 'de' ? 'bald' : 'soon'}</em>{/if}</span>
+          <span class="sc-title">{t(shortcut(k))}</span>
           <span class="sc-desc">{t((shortcut(k) + '.desc') as 'mod.text.desc')}</span>
         </button>
       {/each}

@@ -3,15 +3,16 @@
   import { settings, toasts, dialogs } from './lib/state.svelte';
   import { t } from './lib/i18n';
   import { icon } from './lib/icons';
-  import { docs, ask, ready, newDoc, closeDoc, openPath, activeDoc, type Kind } from './lib/docs.svelte';
-  import { newMenu, fileMenu, editMenu, textMenu, viewMenu, helpMenu, wordFormatMenu, wordInsertMenu, wordToolsMenu, toggleTheme, setLang, handleGlobalKey, quit } from './lib/commands';
+  import { docs, ask, newDoc, closeDoc, openPath, activeDoc, type Kind } from './lib/docs.svelte';
+  import { newMenu, fileMenu, editMenu, textMenu, viewMenu, helpMenu, wordFormatMenu, wordInsertMenu, wordToolsMenu, calcDataMenu, calcInsertMenu, presentSlideMenu, presentInsertMenu, toggleTheme, setLang, handleGlobalKey, quit } from './lib/commands';
   import { startupFiles, onTauriEvent, onFileDrop, smokePath, saveBytes, quitApp, isTauri } from './lib/platform';
   import Dropdown from './components/Dropdown.svelte';
   import StartPage from './components/StartPage.svelte';
-  import ComingSoon from './components/ComingSoon.svelte';
   import InfoDialogs from './components/InfoDialogs.svelte';
   import TextEditor from './modules/text/TextEditor.svelte';
   import WordEditor from './modules/word/WordEditor.svelte';
+  import CalcEditor from './modules/calc/CalcEditor.svelte';
+  import PresentEditor from './modules/present/PresentEditor.svelte';
 
   const modules: { kind: Kind; key: 'mod.text.short' | 'mod.word.short' | 'mod.calc.short' | 'mod.present.short'; long: 'mod.text' | 'mod.word' | 'mod.calc' | 'mod.present' }[] = [
     { kind: 'text', key: 'mod.text.short', long: 'mod.text' },
@@ -19,17 +20,15 @@
     { kind: 'calc', key: 'mod.calc.short', long: 'mod.calc' },
     { kind: 'present', key: 'mod.present.short', long: 'mod.present' },
   ];
-  const kindOrder: Kind[] = ['text', 'word', 'calc', 'present'];
 
   const current = $derived(docs.list.find((d) => d.id === docs.active));
   /** module that is highlighted in the rail */
-  const currentKind = $derived<Kind | null>(current ? current.kind : docs.active < 0 ? kindOrder[-docs.active - 1] : null);
+  const currentKind = $derived<Kind | null>(current ? current.kind : null);
 
   function gotoModule(kind: Kind) {
     // last open document of this kind, otherwise a new one (or the module page)
     const last = [...docs.list].reverse().find((d) => d.kind === kind);
     if (last) docs.active = last.id;
-    else if (!ready[kind]) docs.active = -(kindOrder.indexOf(kind) + 1);
     else newDoc(kind);
   }
 
@@ -61,7 +60,14 @@
         await new Promise((r) => setTimeout(r, 600));
         result.word = !!document.querySelector('.word-doc');
         result.tabs = docs.list.length;
-        result.ok = result.editor === true && result.word === true && docs.list.length === 2;
+        newDoc('calc');
+        await new Promise((r) => setTimeout(r, 500));
+        result.calc = !!document.querySelector('.calc-module .cells-scroll');
+        newDoc('present');
+        await new Promise((r) => setTimeout(r, 500));
+        result.present = !!document.querySelector('.present-module .stage-slide');
+        result.tabs = docs.list.length;
+        result.ok = result.editor === true && result.word === true && result.calc === true && result.present === true && docs.list.length === 4;
       } catch (e) { result.error = String(e); }
       await saveBytes(smoke, new TextEncoder().encode(JSON.stringify(result)));
       await quitApp();
@@ -91,6 +97,12 @@
         <Dropdown items={wordInsertMenu}>{#snippet button()}{t('menu.insert')}{/snippet}</Dropdown>
         <Dropdown items={wordFormatMenu}>{#snippet button()}{t('menu.format')}{/snippet}</Dropdown>
         <Dropdown items={wordToolsMenu}>{#snippet button()}{t('menu.tools')}{/snippet}</Dropdown>
+      {:else if current?.kind === 'calc'}
+        <Dropdown items={calcInsertMenu}>{#snippet button()}{t('menu.insert')}{/snippet}</Dropdown>
+        <Dropdown items={calcDataMenu}>{#snippet button()}{t('menu.data')}{/snippet}</Dropdown>
+      {:else if current?.kind === 'present'}
+        <Dropdown items={presentInsertMenu}>{#snippet button()}{t('menu.insert')}{/snippet}</Dropdown>
+        <Dropdown items={presentSlideMenu}>{#snippet button()}{t('menu.slide')}{/snippet}</Dropdown>
       {/if}
       <Dropdown items={viewMenu}>{#snippet button()}{t('menu.view')}{/snippet}</Dropdown>
       <Dropdown items={helpMenu}>{#snippet button()}{t('menu.help')}{/snippet}</Dropdown>
@@ -148,13 +160,13 @@
         {#each docs.list as d (d.id)}
           <div class="doc-pane" class:hidden={d.id !== docs.active}>
             {#if d.kind === 'text'}<TextEditor doc={d} active={d.id === docs.active} />
-            {:else if d.kind === 'word'}<WordEditor doc={d} active={d.id === docs.active} />{/if}
+            {:else if d.kind === 'word'}<WordEditor doc={d} active={d.id === docs.active} />
+            {:else if d.kind === 'calc'}<CalcEditor doc={d} active={d.id === docs.active} />
+            {:else if d.kind === 'present'}<PresentEditor doc={d} active={d.id === docs.active} />{/if}
           </div>
         {/each}
         {#if docs.active === 0}
           <StartPage />
-        {:else if docs.active < 0}
-          <ComingSoon kind={kindOrder[-docs.active - 1] as 'word'} />
         {/if}
       </div>
     </section>

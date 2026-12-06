@@ -23,6 +23,7 @@
     ['docx', 'MIT', 'https://docx.js.org'],
     ['JSZip', 'MIT / GPL-3.0', 'https://stuk.github.io/jszip/'],
     ['pdfmake (Roboto: Apache-2.0)', 'MIT', 'https://pdfmake.github.io'],
+    ['PptxGenJS', 'MIT', 'https://gitbrent.github.io/PptxGenJS/'],
     ['spellbook', 'MPL-2.0', 'https://github.com/helix-editor/spellbook'],
     ['Wörterbücher / Dictionaries', 'GPL / LGPL / MPL …', 'https://github.com/wooorm/dictionaries'],
   ];

@@ -23,7 +23,6 @@ export function loadPdfMake(): Promise<any> {
 }
 
 async function toPngDataUrl(src: string): Promise<string | null> {
-  if (/^data:image\/(png|jpe?g)/.test(src)) return src;
   try {
     const img = new Image();
     img.src = src;

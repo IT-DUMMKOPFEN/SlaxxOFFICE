@@ -92,6 +92,8 @@ const de = {
   'menu.zoomOut': 'Verkleinern',
   'menu.zoomReset': 'Originalgröße',
   'menu.insert': 'Einfügen',
+  'menu.data': 'Daten',
+  'menu.slide': 'Folie',
   'menu.format': 'Format',
   'menu.tools': 'Extras',
   'menu.helpTopics': 'Hilfe',
@@ -130,7 +132,6 @@ const de = {
   'msg.openFailed': 'Konnte „{name}“ nicht öffnen: {err}',
   'msg.saveFailed': 'Speichern fehlgeschlagen: {err}',
   'msg.unknownFormat': 'Unbekanntes Dateiformat: .{ext} – wird als Text geöffnet.',
-  'msg.comingSoon': '{mod} kommt in der nächsten Etappe.',
   'msg.legacy': 'Das alte Binärformat .{ext} wird (noch) nicht unterstützt. Bitte als .{alt} speichern.',
 
   'soon.title': 'Kommt in der nächsten Etappe',
@@ -242,6 +243,8 @@ const en: Record<Key, string> = {
   'menu.zoomOut': 'Zoom out',
   'menu.zoomReset': 'Actual size',
   'menu.insert': 'Insert',
+  'menu.data': 'Data',
+  'menu.slide': 'Slide',
   'menu.format': 'Format',
   'menu.tools': 'Tools',
   'menu.helpTopics': 'Help',
@@ -280,7 +283,6 @@ const en: Record<Key, string> = {
   'msg.openFailed': 'Could not open “{name}”: {err}',
   'msg.saveFailed': 'Saving failed: {err}',
   'msg.unknownFormat': 'Unknown file type .{ext} – opened as text.',
-  'msg.comingSoon': '{mod} is coming in the next stage.',
   'msg.legacy': 'The old binary format .{ext} is not supported (yet). Please save it as .{alt}.',
 
   'soon.title': 'Coming in the next stage',

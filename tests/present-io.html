@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>present io test</title></head>
+<body><pre id="out">running</pre>
+<script type="module">
+import { importPresentation, exportPresentation } from '/src/modules/present/io/index.ts';
+import { newPresentation, makeSlide, plainText } from '/src/modules/present/model.ts';
+
+const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; const g = cv.getContext('2d'); g.fillStyle = '#3b8cff'; g.fillRect(0, 0, 8, 8); const PNG = cv.toDataURL('image/png');
+const p = newPresentation('de');
+p.slides[0].els[0].html = '<p>SlaxxOFFICE</p>';
+p.slides[0].els[1].html = '<p>Done by IT-DUMMKOPFEN</p>';
+p.slides[0].bg = '#0c2149';
+p.slides[0].els[0].color = '#ffffff';
+p.slides[0].transition = 'fade';
+p.slides[0].notes = 'Begrüßung';
+const s2 = makeSlide('titleContent', p, 'de');
+s2.els[0].html = '<p>Agenda</p>';
+s2.els[1].html = '<ul><li>Text <b>Editor</b></li><li>Word <span style="color:#c0392b">Editor</span></li></ul><p style="text-align:center"><i>Schluss</i></p>';
+s2.els.push({ id: 'sh1', type: 'shape', shape: 'ellipse', x: 700, y: 300, w: 160, h: 120, fill: '#3ad29f', stroke: '#1f63c9', strokeW: 3, html: '<p>Kreis</p>', fontSize: 20, color: '#ffffff', align: 'center', valign: 'middle' });
+s2.els.push({ id: 'im1', type: 'image', src: PNG, x: 60, y: 420, w: 80, h: 80 });
+s2.els.push({ id: 'ln1', type: 'shape', shape: 'line', x: 60, y: 400, w: 600, h: 1, fill: null, stroke: '#ffb547', strokeW: 4 });
+s2.transition = 'push';
+p.slides.push(s2);
+
+function summary(pr) {
+  const out = [`size ${pr.w}x${pr.h} slides=${pr.slides.length}`];
+  pr.slides.forEach((s, i) => {
+    out.push(`# slide ${i + 1} bg=${s.bg} bgImg=${!!s.bgImage} tr=${s.transition} notes=${JSON.stringify(s.notes)}`);
+    for (const e of s.els) {
+      const pos = [e.x, e.y, e.w, e.h].map((v) => Math.round(v / 4) * 4).join(',');
+      out.push(`  ${e.type}${e.shape ? '/' + e.shape : ''} @${pos} fill=${e.fill ?? '-'} stroke=${e.stroke ?? '-'} size=${e.fontSize ? Math.round(e.fontSize) : '-'} color=${e.color ?? '-'} text=${JSON.stringify(e.html ? plainText(e.html) : '')}${e.src ? ' img' : ''}`);
+    }
+  });
+  return out.join('\n');
+}
+const results = { original: summary(p) };
+for (const ext of ['pptx', 'odp', 'pdf']) {
+  try {
+    const bytes = await exportPresentation(p, ext, 'Test');
+    window['bytes_' + ext] = Array.from(bytes);
+    if (ext !== 'pdf') results[ext] = summary(await importPresentation(bytes, ext));
+    else results.pdf = bytes.length;
+  } catch (e) { results[ext] = 'ERROR ' + e + '\n' + e.stack; }
+}
+window.importPresentation = importPresentation; window.summary = summary;
+document.getElementById('out').textContent = JSON.stringify(results);
+window.done = true;
+</script></body></html>

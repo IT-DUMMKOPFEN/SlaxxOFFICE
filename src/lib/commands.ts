@@ -6,6 +6,8 @@ import { quitApp, baseName } from './platform';
 import type { MenuItem } from './menu';
 import { wt } from '../modules/word/i18n';
 import { SPELL_LANGS } from './spell';
+import { ct } from '../modules/calc/i18n';
+import { pt } from '../modules/present/i18n';
 
 export const exec = (cmd: string, arg?: unknown) => activeApi()?.exec(cmd, arg);
 
@@ -279,5 +281,75 @@ export function wordToolsMenu(): MenuItem[] {
     'sep',
     { label: wt('find') + ' …', icon: 'search', kbd: `${mk()}+F`, action: () => exec('find') },
     { label: wt('pdf') + ' …', icon: 'pdf', action: () => exec('pdf') },
+  ];
+}
+
+// ------------------------------------------------------------------ Kalkulator menus
+export function calcInsertMenu(): MenuItem[] {
+  return [
+    { label: ct('insRowAbove'), action: () => exec('rowcol', 'rowAbove') },
+    { label: ct('insRowBelow'), action: () => exec('rowcol', 'rowBelow') },
+    { label: ct('insColLeft'), action: () => exec('rowcol', 'colLeft') },
+    { label: ct('insColRight'), action: () => exec('rowcol', 'colRight') },
+    'sep',
+    { label: ct('delRow'), action: () => exec('rowcol', 'delRow') },
+    { label: ct('delCol'), action: () => exec('rowcol', 'delCol') },
+    'sep',
+    { label: ct('addSheet'), icon: 'plus', action: () => exec('newSheet') },
+    {
+      label: ct('insertChart'), icon: 'present', sub: (['column', 'bar', 'line', 'area', 'pie'] as const).map((ty) => ({ label: ct(ty), action: () => exec('chart', ty) })),
+    },
+    {
+      label: ct('autosum'), sub: [
+        { label: ct('sum'), kbd: 'Σ', action: () => exec('autosum', 'SUM') },
+        { label: ct('average'), action: () => exec('autosum', 'AVERAGE') },
+        { label: ct('count'), action: () => exec('autosum', 'COUNT') },
+        { label: ct('min'), action: () => exec('autosum', 'MIN') },
+        { label: ct('max'), action: () => exec('autosum', 'MAX') },
+      ],
+    },
+  ];
+}
+
+export function calcDataMenu(): MenuItem[] {
+  return [
+    { label: ct('sortAsc'), icon: 'sort', action: () => exec('sort', true) },
+    { label: ct('sortDesc'), action: () => exec('sort', false) },
+    { label: ct('filter') + ' / ' + ct('filterOff'), action: () => exec('filter') },
+    'sep',
+    { label: ct('fillDown'), kbd: `${mk()}+D`, action: () => exec('fillDown') },
+    { label: ct('fillRight'), kbd: `${mk()}+R`, action: () => exec('fillRight') },
+    'sep',
+    { label: 'CSV …', action: () => exec('csv') },
+    { label: t('menu.exportPdf'), icon: 'pdf', action: () => exec('pdf') },
+  ];
+}
+
+// ------------------------------------------------------------------ Presenter menus
+export function presentInsertMenu(): MenuItem[] {
+  return [
+    { label: pt('textbox'), icon: 'text', action: () => exec('textbox') },
+    { label: pt('image') + ' …', icon: 'image', action: () => exec('image') },
+    {
+      label: pt('shape'), icon: 'present', sub: (['rect', 'roundRect', 'ellipse', 'triangle', 'diamond', 'arrow', 'star', 'line'] as const).map((s) => ({ label: pt(s), action: () => exec('shape', s) })),
+    },
+  ];
+}
+export function presentSlideMenu(): MenuItem[] {
+  return [
+    {
+      label: pt('newSlide'), icon: 'plus', sub: ([['title', 'lTitle'], ['titleContent', 'lTitleContent'], ['twoContent', 'lTwo'], ['section', 'lSection'], ['titleOnly', 'lTitleOnly'], ['blank', 'lBlank']] as const)
+        .map(([l, k]) => ({ label: pt(k), action: () => exec('newSlide', l) })),
+    },
+    { label: pt('duplicate'), icon: 'copy', action: () => exec('duplicateSlide') },
+    { label: pt('deleteSlide'), icon: 'x', action: () => exec('deleteSlide') },
+    'sep',
+    {
+      label: pt('transition'), sub: ([['none', 'tNone'], ['fade', 'tFade'], ['push', 'tPush'], ['wipe', 'tWipe'], ['zoom', 'tZoom']] as const).map(([v, k]) => ({ label: pt(k), action: () => exec('transition', v) })),
+    },
+    { label: pt('ratio'), sub: [{ label: '16:9', action: () => exec('ratio', '16:9') }, { label: '4:3', action: () => exec('ratio', '4:3') }] },
+    'sep',
+    { label: pt('fromStart'), kbd: 'F5', action: () => exec('present', 0) },
+    { label: t('menu.exportPdf'), icon: 'pdf', action: () => exec('pdf') },
   ];
 }

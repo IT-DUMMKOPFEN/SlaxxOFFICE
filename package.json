@@ -1,6 +1,6 @@
 {
   "name": "slaxxoffice",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "SlaxxOFFICE – Text Editor, Word Editor, Kalkulator und Presenter in einer App",
   "author": "IT-DUMMKOPFEN",
   "license": "GPL-3.0-or-later",
@@ -12,7 +12,8 @@
     "web": "vite",
     "web:build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types --no-warnings tests/text.test.ts && esbuild tests/calc.test.ts --bundle --platform=node --format=esm --outfile=dist-tests/calc.test.mjs --log-level=warning && node dist-tests/calc.test.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
@@ -64,6 +65,7 @@
     "codemirror": "^6.0.2",
     "docx": "^9.16.2",
     "jszip": "^3.10.2",
-    "pdfmake": "^0.3.16"
+    "pdfmake": "^0.3.16",
+    "pptxgenjs": "^4.0.1"
   }
 }

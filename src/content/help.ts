@@ -111,13 +111,121 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
   },
   {
     id: 'calc', icon: 'calc',
-    de: ['Kalkulator', '<p>Die Tabellenkalkulation (.xlsx, .ods) mit Formeln und Diagrammen folgt in einer der nächsten Etappen.</p>'],
-    en: ['Calculator', '<p>The spreadsheet (.xlsx, .ods) with formulas and charts follows in one of the next stages.</p>'],
+    de: ['Kalkulator', `
+<p>Der Kalkulator ist die <b>Tabellenkalkulation</b> von SlaxxOFFICE. Er öffnet und speichert <b>.xlsx</b> (Microsoft Excel), <b>.ods</b> (OpenOffice/LibreOffice) und <b>.csv</b>/<b>.tsv</b> und exportiert als <b>PDF</b>.</p>
+<h4>Eingeben</h4>
+<ul>
+<li>Zelle anklicken und lostippen – <kbd>Enter</kbd> geht nach unten, <kbd>Tab</kbd> nach rechts, <kbd>Esc</kbd> bricht ab. <kbd>F2</kbd> oder Doppelklick bearbeitet den vorhandenen Inhalt.</li>
+<li>Nach einer Reihe mit <kbd>Tab</kbd> springt <kbd>Enter</kbd> zurück in die Anfangsspalte der nächsten Zeile.</li>
+<li>Zahlen mit Komma (<code>3,5</code>), Prozent (<code>19%</code>), Währung (<code>12 €</code>) und Datum (<code>24.12.2026</code>) werden erkannt. <kbd>Strg/⌘+;</kbd> fügt das heutige Datum ein.</li>
+<li><kbd>Strg/⌘+Pfeil</kbd> springt an den Rand des Datenblocks, <kbd>⇧</kbd> erweitert die Auswahl.</li>
+</ul>
+<h4>Formeln</h4>
+<p>Eine Formel beginnt mit <code>=</code>, z. B. <code>=SUMME(A1:A10)</code> oder <code>=WENN(B2&gt;100;"viel";"wenig")</code>. Während der Eingabe kannst du Zellen und Bereiche <b>mit der Maus anklicken</b>, um sie einzufügen. Argumente werden auf Deutsch mit <code>;</code> getrennt, auf Englisch mit <code>,</code>. Gespeichert wird immer im Excel-Format – die Datei funktioniert also in Excel und LibreOffice in jeder Sprache.</p>
+<p>Rund 100 Funktionen sind dabei, mit deutschen Namen: SUMME, MITTELWERT, ANZAHL, MIN, MAX, RUNDEN, WENN, UND, ODER, SVERWEIS, WVERWEIS, INDEX, VERGLEICH, SUMMEWENN, ZÄHLENWENN, VERKETTEN, LINKS, RECHTS, TEIL, LÄNGE, TEXT, HEUTE, JETZT, DATUM, JAHR, MONAT, TAG und viele mehr. Die vollständige Liste öffnest du mit der <b>fx</b>-Schaltfläche neben der Formelzeile. Bezüge auf andere Blätter: <code>=Tabelle2!A1</code>, feste Bezüge mit <code>$A$1</code>.</p>
+<p>Fehler werden wie in Excel angezeigt: <code>#DIV/0!</code>, <code>#NAME?</code>, <code>#REF!</code>, <code>#VALUE!</code>, <code>#N/A</code> und <code>#CYCLE!</code> bei Zirkelbezügen.</p>
+<h4>Bearbeiten</h4>
+<ul>
+<li><b>Ausfüllkästchen</b>: das kleine Quadrat unten rechts an der Auswahl ziehen – Zahlen- und Datumsreihen werden fortgesetzt, Formeln passen ihre Bezüge an. <kbd>Strg/⌘+D</kbd> füllt nach unten, <kbd>Strg/⌘+R</kbd> nach rechts.</li>
+<li>Kopieren, Ausschneiden und Einfügen funktioniert auch mit Excel, LibreOffice und dem Word Editor.</li>
+<li>Spaltenbreite und Zeilenhöhe an der Kopfzeile ziehen, <b>Doppelklick</b> passt die Breite automatisch an.</li>
+<li>Rechtsklick auf Zellen, Zeilen- oder Spaltenköpfe zum Einfügen und Löschen. Neue Blätter mit <b>+</b> unten, Rechtsklick auf einen Blattreiter zum Umbenennen, Löschen oder Verschieben.</li>
+</ul>
+<h4>Formatieren</h4>
+<p>Fett, kursiv, unterstrichen, Schrift- und Hintergrundfarbe, Ausrichtung, Rahmen und <b>Zahlenformate</b>: Zahl, Ganzzahl, Währung (€, $, £, CHF), Prozent, Datum, Datum lang, ISO-Datum, Uhrzeit und mehr. Eigene Zahlenformate aus Excel- und LibreOffice-Dateien bleiben erhalten.</p>
+<h4>Daten</h4>
+<p><b>Sortieren</b> auf- oder absteigend nach der aktuellen Spalte – eine Kopfzeile wird erkannt und bleibt oben. <b>Filter</b> blendet Zeilen nach den Werten einer Spalte aus. <b>AutoSumme</b> (Σ) setzt SUMME, MITTELWERT, ANZAHL, MIN oder MAX unter oder neben die markierten Zahlen. In der Statusleiste siehst du Summe, Mittelwert und Anzahl der Auswahl.</p>
+<h4>Diagramme</h4>
+<p>Bereich markieren (erste Zeile/Spalte als Beschriftung) und <b>Einfügen → Diagramm</b>: Säulen, Balken, Linie, Fläche oder Kreis. Das Diagramm lässt sich verschieben und an den Ecken in der Größe ändern; es aktualisiert sich bei jeder Änderung. Es wird in .xlsx/.ods mitgespeichert und im PDF ausgegeben – Excel und LibreOffice zeigen es allerdings nicht an.</p>
+<h4>Gut zu wissen</h4>
+<p>Makros, Pivot-Tabellen, bedingte Formatierung und verbundene Zellen werden nicht unterstützt; Werte und Formeln bleiben aber erhalten. Die alten Binärformate .xls lassen sich nicht öffnen – in Excel oder LibreOffice als .xlsx speichern.</p>`],
+    en: ['Calculator', `
+<p>The Calculator is SlaxxOFFICE's <b>spreadsheet</b>. It opens and saves <b>.xlsx</b> (Microsoft Excel), <b>.ods</b> (OpenOffice/LibreOffice) and <b>.csv</b>/<b>.tsv</b> and exports to <b>PDF</b>.</p>
+<h4>Entering data</h4>
+<ul>
+<li>Click a cell and start typing – <kbd>Enter</kbd> moves down, <kbd>Tab</kbd> right, <kbd>Esc</kbd> cancels. <kbd>F2</kbd> or a double click edits the existing content.</li>
+<li>After a row typed with <kbd>Tab</kbd>, <kbd>Enter</kbd> returns to the starting column of the next row.</li>
+<li>Numbers, percentages (<code>19%</code>), currency (<code>$12</code>) and dates are recognised. <kbd>Ctrl/⌘+;</kbd> inserts today's date.</li>
+<li><kbd>Ctrl/⌘+arrow</kbd> jumps to the edge of the data block, <kbd>⇧</kbd> extends the selection.</li>
+</ul>
+<h4>Formulas</h4>
+<p>A formula starts with <code>=</code>, e.g. <code>=SUM(A1:A10)</code> or <code>=IF(B2&gt;100,"high","low")</code>. While typing you can <b>click cells and ranges</b> to insert them. In German mode the function names are German and arguments are separated by <code>;</code>. Files are always saved in Excel syntax, so they work in Excel and LibreOffice in any language.</p>
+<p>About 100 functions are included: SUM, AVERAGE, COUNT, MIN, MAX, ROUND, IF, AND, OR, VLOOKUP, HLOOKUP, INDEX, MATCH, SUMIF, COUNTIF, CONCATENATE, LEFT, RIGHT, MID, LEN, TEXT, TODAY, NOW, DATE, YEAR, MONTH, DAY and many more. Open the full list with the <b>fx</b> button next to the formula bar. References to other sheets: <code>=Sheet2!A1</code>, absolute references with <code>$A$1</code>.</p>
+<p>Errors are shown as in Excel: <code>#DIV/0!</code>, <code>#NAME?</code>, <code>#REF!</code>, <code>#VALUE!</code>, <code>#N/A</code> and <code>#CYCLE!</code> for circular references.</p>
+<h4>Editing</h4>
+<ul>
+<li><b>Fill handle</b>: drag the small square at the bottom right of the selection – number and date series continue, formulas adjust their references. <kbd>Ctrl/⌘+D</kbd> fills down, <kbd>Ctrl/⌘+R</kbd> right.</li>
+<li>Copy, cut and paste also work with Excel, LibreOffice and the Word Editor.</li>
+<li>Drag the header edges to resize columns and rows, <b>double-click</b> to auto-fit the width.</li>
+<li>Right-click cells, row or column headers to insert and delete. Add sheets with <b>+</b> at the bottom, right-click a sheet tab to rename, delete or move it.</li>
+</ul>
+<h4>Formatting</h4>
+<p>Bold, italic, underline, text and fill colour, alignment, borders and <b>number formats</b>: number, integer, currency (€, $, £, CHF), percent, date, long date, ISO date, time and more. Custom number formats from Excel and LibreOffice files are preserved.</p>
+<h4>Data</h4>
+<p><b>Sort</b> ascending or descending by the current column – a header row is detected and stays on top. <b>Filter</b> hides rows by the values of a column. <b>AutoSum</b> (Σ) puts SUM, AVERAGE, COUNT, MIN or MAX below or next to the selected numbers. The status bar shows sum, average and count of the selection.</p>
+<h4>Charts</h4>
+<p>Select a range (first row/column as labels) and choose <b>Insert → Chart</b>: column, bar, line, area or pie. Move the chart and resize it at the corners; it updates with every change. It is saved inside .xlsx/.ods and printed to PDF – Excel and LibreOffice will not show it, though.</p>
+<h4>Good to know</h4>
+<p>Macros, pivot tables, conditional formatting and merged cells are not supported; values and formulas are kept. The old binary .xls format cannot be opened – save it as .xlsx in Excel or LibreOffice first.</p>`],
   },
   {
     id: 'present', icon: 'present',
-    de: ['Presenter', '<p>Präsentationen (.pptx, .odp) mit einfachen Übergängen und Vollbild-Vortrag folgen in einer der nächsten Etappen.</p>'],
-    en: ['Presenter', '<p>Presentations (.pptx, .odp) with simple transitions and a full-screen show follow in one of the next stages.</p>'],
+    de: ['Presenter', `
+<p>Mit dem Presenter baust du <b>Präsentationen</b> und führst sie im Vollbild vor. Er öffnet und speichert <b>.pptx</b> (PowerPoint) und <b>.odp</b> (OpenOffice/LibreOffice Impress) und exportiert als <b>PDF</b> (eine Folie pro Seite).</p>
+<h4>Folien</h4>
+<ul>
+<li>Links siehst du alle Folien. <b>Ziehen</b> ändert die Reihenfolge, Rechtsklick dupliziert oder löscht.</li>
+<li><b>Neue Folie</b> mit Layout: Titel, Titel und Inhalt, Zwei Inhalte, Abschnitt, Nur Titel, Leer.</li>
+<li>Seitenverhältnis 16:9 oder 4:3, Hintergrundfarbe pro Folie (Hintergrundbilder aus PowerPoint-Dateien bleiben erhalten).</li>
+<li>Unter der Folie stehen die <b>Notizen</b> – die siehst nur du in der Referentenansicht.</li>
+</ul>
+<h4>Inhalte</h4>
+<ul>
+<li><b>Doppelklick</b> (oder <kbd>Enter</kbd>) auf ein Textfeld oder eine Form bearbeitet den Text: fett, kursiv, unterstrichen, Farbe, Größe, Schrift, Ausrichtung und Aufzählung.</li>
+<li>Einfügen: Textfeld, Bild und Formen – Rechteck, abgerundet, Ellipse, Dreieck, Raute, Pfeil, Stern, Linie. Füllung, Rahmenfarbe und -stärke stellst du in der Werkzeugleiste ein.</li>
+<li>Verschieben mit der Maus oder den Pfeiltasten (<kbd>⇧</kbd> = 10 pt), Größe an den Griffen. Elemente rasten an der Folienmitte und am Folienrand ein.</li>
+<li><b>Anordnen</b>: ganz nach vorn oder ganz nach hinten. <kbd>Strg/⌘+D</kbd> dupliziert, <kbd>Entf</kbd> löscht.</li>
+</ul>
+<h4>Übergänge</h4>
+<p>Bewusst einfach gehalten: <b>Keiner</b>, <b>Überblenden</b>, <b>Schieben</b>, <b>Wischen</b> und <b>Zoom</b>. „Für alle Folien“ übernimmt den Übergang überall. Die Übergänge werden in .pptx und .odp gespeichert und funktionieren auch in PowerPoint und Impress.</p>
+<h4>Vorführen</h4>
+<p><kbd>F5</kbd> startet die Präsentation von vorn, <kbd>⇧+F5</kbd> ab der aktuellen Folie.</p>
+<ul>
+<li>Weiter: <kbd>→</kbd>, <kbd>↓</kbd>, <kbd>Leertaste</kbd>, <kbd>Enter</kbd>, <kbd>Bild↓</kbd> oder Mausklick.</li>
+<li>Zurück: <kbd>←</kbd>, <kbd>↑</kbd>, <kbd>Rücktaste</kbd>, <kbd>Bild↑</kbd> oder Rechtsklick.</li>
+<li><kbd>Pos1</kbd>/<kbd>Ende</kbd>: erste/letzte Folie · <kbd>B</kbd>: Bildschirm schwarz · <kbd>Esc</kbd>: beenden.</li>
+<li><kbd>P</kbd> schaltet die <b>Referentenansicht</b> ein: aktuelle und nächste Folie, deine Notizen und die laufende Vortragszeit.</li>
+</ul>
+<h4>Gut zu wissen</h4>
+<p>Animationen einzelner Elemente, Videos, Tabellen und SmartArt werden nicht unterstützt. Beim Öffnen von PowerPoint-Dateien werden Texte, Bilder, Formen, Farben und Notizen aus Folienmaster und Layout übernommen. Die alten Binärformate .ppt lassen sich nicht öffnen – in PowerPoint oder LibreOffice als .pptx speichern.</p>`],
+    en: ['Presenter', `
+<p>Use the Presenter to build <b>presentations</b> and show them full screen. It opens and saves <b>.pptx</b> (PowerPoint) and <b>.odp</b> (OpenOffice/LibreOffice Impress) and exports to <b>PDF</b> (one slide per page).</p>
+<h4>Slides</h4>
+<ul>
+<li>All slides are listed on the left. <b>Drag</b> to reorder, right-click to duplicate or delete.</li>
+<li><b>New slide</b> with a layout: Title, Title and content, Two contents, Section, Title only, Blank.</li>
+<li>Aspect ratio 16:9 or 4:3, background colour per slide (background pictures from PowerPoint files are kept).</li>
+<li>The <b>notes</b> go below the slide – only you see them in presenter view.</li>
+</ul>
+<h4>Content</h4>
+<ul>
+<li><b>Double-click</b> (or <kbd>Enter</kbd>) a text box or shape to edit its text: bold, italic, underline, colour, size, font, alignment and bullets.</li>
+<li>Insert a text box, a picture and shapes – rectangle, rounded, ellipse, triangle, diamond, arrow, star, line. Set fill, line colour and width in the toolbar.</li>
+<li>Move with the mouse or the arrow keys (<kbd>⇧</kbd> = 10 pt), resize with the handles. Elements snap to the slide centre and edges.</li>
+<li><b>Arrange</b>: bring to front or send to back. <kbd>Ctrl/⌘+D</kbd> duplicates, <kbd>Del</kbd> deletes.</li>
+</ul>
+<h4>Transitions</h4>
+<p>Kept simple on purpose: <b>None</b>, <b>Fade</b>, <b>Push</b>, <b>Wipe</b> and <b>Zoom</b>. “Apply to all slides” uses the transition everywhere. Transitions are saved in .pptx and .odp and also work in PowerPoint and Impress.</p>
+<h4>Presenting</h4>
+<p><kbd>F5</kbd> starts from the beginning, <kbd>⇧+F5</kbd> from the current slide.</p>
+<ul>
+<li>Next: <kbd>→</kbd>, <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>Enter</kbd>, <kbd>PgDn</kbd> or mouse click.</li>
+<li>Back: <kbd>←</kbd>, <kbd>↑</kbd>, <kbd>Backspace</kbd>, <kbd>PgUp</kbd> or right click.</li>
+<li><kbd>Home</kbd>/<kbd>End</kbd>: first/last slide · <kbd>B</kbd>: black screen · <kbd>Esc</kbd>: end show.</li>
+<li><kbd>P</kbd> toggles the <b>presenter view</b>: current and next slide, your notes and the elapsed time.</li>
+</ul>
+<h4>Good to know</h4>
+<p>Element animations, videos, tables and SmartArt are not supported. When opening PowerPoint files, text, pictures, shapes, colours and notes are taken over including slide master and layout placeholders. The old binary .ppt format cannot be opened – save it as .pptx in PowerPoint or LibreOffice first.</p>`],
   },
 ];
 
@@ -150,4 +258,11 @@ export const SHORTCUTS: { de: string; en: string; keys: string }[] = [
   { de: 'Word: Zentriert / Blocksatz', en: 'Word: center / justify', keys: '⇧+Mod+E / ⇧+Mod+J' },
   { de: 'Word: Aufzählung / Nummerierung', en: 'Word: bullets / numbering', keys: '⇧+Mod+8 / ⇧+Mod+7' },
   { de: 'Word: Seitenumbruch', en: 'Word: page break', keys: 'Mod+Enter' },
+  { de: 'Kalkulator: Zelle bearbeiten', en: 'Calculator: edit cell', keys: 'F2' },
+  { de: 'Kalkulator: Nach unten / rechts ausfüllen', en: 'Calculator: fill down / right', keys: 'Mod+D / Mod+R' },
+  { de: 'Kalkulator: Heutiges Datum', en: 'Calculator: today\'s date', keys: 'Mod+;' },
+  { de: 'Kalkulator: An Datenrand springen', en: 'Calculator: jump to data edge', keys: 'Mod+Pfeil / Mod+arrow' },
+  { de: 'Presenter: Vorführen von vorn / ab hier', en: 'Presenter: show from start / from here', keys: 'F5 / ⇧+F5' },
+  { de: 'Presenter: Element duplizieren', en: 'Presenter: duplicate element', keys: 'Mod+D' },
+  { de: 'Presenter: Schwarzbild / Referentenansicht', en: 'Presenter: black screen / presenter view', keys: 'B / P' },
 ];

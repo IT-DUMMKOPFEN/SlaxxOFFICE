@@ -34,12 +34,11 @@ export const apis = new Map<number, EditorApi>();
 let nextId = 1;
 const counters: Record<Kind, number> = { text: 0, word: 0, calc: 0, present: 0 };
 
-export const ready: Record<Kind, boolean> = { text: true, word: true, calc: false, present: false };
 
 export const KIND_EXT: Record<Kind, string> = { text: 'txt', word: 'docx', calc: 'xlsx', present: 'pptx' };
 
 const WORD = ['docx', 'odt'];
-const CALC = ['xlsx', 'ods'];
+const CALC = ['xlsx', 'ods', 'csv', 'tsv'];
 const PRESENT = ['pptx', 'odp'];
 const LEGACY: Record<string, string> = { doc: 'docx', xls: 'xlsx', ppt: 'pptx' };
 
@@ -57,15 +56,15 @@ export function filtersFor(kind: Kind | 'all'): FileFilter[] {
     name: n('Textdateien', 'Text files'),
     extensions: ['txt', 'md', 'markdown', 'log', 'csv', 'tsv', 'ini', 'cfg', 'conf', 'json', 'xml', 'yaml', 'yml', 'toml',
       'html', 'htm', 'css', 'js', 'mjs', 'ts', 'tsx', 'jsx', 'py', 'c', 'h', 'cpp', 'hpp', 'cs', 'java', 'kt', 'rs', 'go',
-      'php', 'rb', 'pl', 'lua', 'sh', 'bat', 'ps1', 'sql', 'swift', 'pas', 'asm', 's', 'a', 'a65', 'inc', 'bas', 'svelte', 'vue'],
+      'php', 'rb', 'pl', 'lua', 'sh', 'bat', 'ps1', 'sql', 'swift', 'pas', 'asm', 's', 'a', 'a65', 'inc', 'bas', 'svelte', 'vue'].filter((e) => !CALC.includes(e)),
   };
   const word: FileFilter = { name: n('Dokumente (Word, Writer)', 'Documents (Word, Writer)'), extensions: WORD };
-  const calc: FileFilter = { name: n('Tabellen (Excel, Calc)', 'Spreadsheets (Excel, Calc)'), extensions: CALC };
+  const calc: FileFilter = { name: n('Tabellen (Excel, Calc, CSV)', 'Spreadsheets (Excel, Calc, CSV)'), extensions: CALC };
   const present: FileFilter = { name: n('Präsentationen (PowerPoint, Impress)', 'Presentations (PowerPoint, Impress)'), extensions: PRESENT };
   const all: FileFilter = { name: n('Alle Dateien', 'All files'), extensions: ['*'] };
   if (kind === 'text') return [text, all];
   if (kind === 'word') return [word, { name: 'HTML', extensions: ['html'] }, { name: n('Nur Text', 'Plain text'), extensions: ['txt'] }, all];
-  if (kind === 'calc') return [calc, all];
+  if (kind === 'calc') return [{ name: 'Excel (.xlsx)', extensions: ['xlsx'] }, { name: 'OpenDocument (.ods)', extensions: ['ods'] }, { name: 'CSV', extensions: ['csv', 'tsv'] }, all];
   if (kind === 'present') return [present, all];
   const office: FileFilter = { name: n('Alle unterstützten Dateien', 'All supported files'), extensions: [...WORD, ...CALC, ...PRESENT, ...text.extensions] };
   return [office, text, word, calc, present, all];
@@ -92,11 +91,6 @@ export function markDirty(id: number, dirty: boolean) {
 }
 
 export function newDoc(kind: Kind): Doc | null {
-  if (!ready[kind]) {
-    toast(t('msg.comingSoon', { mod: t(('mod.' + kind) as 'mod.text') }));
-    docs.active = -(['text', 'word', 'calc', 'present'].indexOf(kind) + 1); // show the module page
-    return null;
-  }
   counters[kind]++;
   const base = t(('doc.untitled.' + kind) as 'doc.untitled.text');
   const ext = KIND_EXT[kind];
@@ -113,10 +107,6 @@ export function openLoaded(f: LoadedFile) {
     return;
   }
   const kind = kindForExt(ext);
-  if (!ready[kind]) {
-    toast(t('msg.comingSoon', { mod: t(('mod.' + kind) as 'mod.text') }), 'info', 4000);
-    return;
-  }
   // already open? -> switch to it
   if (f.path) {
     const ex = docs.list.find((d) => d.path === f.path);

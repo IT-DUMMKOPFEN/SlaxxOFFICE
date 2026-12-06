@@ -15,6 +15,7 @@ interface Settings {
   autoCorrect: boolean;
   spellLang: string;
   wordZoom: number;
+  calcZoom: number;
   recent: { path: string; kind: string }[];
 }
 
@@ -25,7 +26,7 @@ function load(): Settings {
   const def: Settings = {
     lang: sysLang, theme: 'dark', wrap: false, lineNumbers: true, showWhitespace: false,
     fontSize: 14, tabSize: 4, recent: [],
-    spellCheck: true, autoCorrect: true, spellLang: '', wordZoom: 100,
+    spellCheck: true, autoCorrect: true, spellLang: '', wordZoom: 100, calcZoom: 100,
   };
   try {
     const raw = localStorage.getItem(KEY);
