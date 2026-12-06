@@ -1,0 +1,90 @@
+<p align="center"><img src="design/logo-512.png" width="160" alt="SlaxxOFFICE"></p>
+
+<h1 align="center">SlaxxOFFICE</h1>
+<p align="center"><b>Text Editor · Word Editor · Kalkulator · Presenter – alles in einer App</b><br>macOS (Apple Silicon) · Windows · Linux (AppImage / .deb)<br><i>Done by IT-DUMMKOPFEN</i></p>
+
+---
+
+## 🇩🇪 Deutsch
+
+SlaxxOFFICE vereint die vier Grundbausteine aller gängigen Office-Pakete in **einer** schlanken App: einfach zu bedienen und auf die Basics konzentriert. Dateien aus Microsoft Office und OpenOffice/LibreOffice sollen sich öffnen und speichern lassen.
+
+### Stand der Entwicklung
+
+| Etappe | Inhalt | Status |
+|---|---|---|
+| 1 | Grundgerüst, Oberfläche, Tag/Nacht, Deutsch/English, Hilfe, Info, Geschichte, **Text Editor** | ✅ fertig |
+| 2 | **Word Editor** (.docx/.odt), Rechtschreibprüfung für alle europäischen Sprachen, AutoKorrektur, PDF-Export | 🔜 |
+| 3 | **Kalkulator** – Tabellenkalkulation (.xlsx/.ods/.csv), Formeln, Diagramme | 🔜 |
+| 4 | **Presenter** (.pptx/.odp), einfache Übergänge, Vollbild-Vortrag | 🔜 |
+
+### Download
+Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (sobald eine Version getaggt ist), Zwischenstände als *Artifacts* bei den [Actions](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/actions).
+
+| System | Datei |
+|---|---|
+| macOS (Apple Silicon M1–M4) | `SlaxxOFFICE-x.y.z-macOS-AppleSilicon.dmg` |
+| Windows 10/11 | `SlaxxOFFICE-x.y.z-Windows-Setup.exe` (Installer) oder `…-Portable.exe` |
+| Linux | `SlaxxOFFICE-x.y.z-Linux-x86_64.AppImage` oder `…-Linux-amd64.deb` |
+
+**macOS:** DMG öffnen, SlaxxOFFICE in „Programme“ ziehen. Weil die App nicht von Apple notarisiert ist, einmalig im Terminal:
+```
+xattr -cr /Applications/SlaxxOFFICE.app
+```
+
+### Funktionen (Etappe 1)
+- **Eine App, vier Module** mit Modulleiste, Startseite (Neu, Öffnen, zuletzt geöffnet) und Reitern – auch gemischt (Text, Dokument, Tabelle, Präsentation nebeneinander)
+- **Tag- und Nachtmodus**, **Deutsch & Englisch** jederzeit umschaltbar
+- **Text Editor**
+  - Groß/Klein: GROSS, klein, Satzanfang groß, Jedes Wort Groß, uMKEHREN, camelCase, snake_case, kebab-case
+  - Zeilen: sortieren (A→Z, Z→A, numerisch), Duplikate/leere Zeilen entfernen, trimmen, umkehren, mischen, verbinden, duplizieren
+  - Suchen & Ersetzen mit Groß/klein, ganzem Wort und regulären Ausdrücken, Gehe zu Zeile
+  - **Syntax-Hervorhebung für über 60 Sprachen**, darunter **ACME, KickAssembler, ca65, 64tass, DASM** (inkl. illegaler 6510-Opcodes) und **C64 BASIC V2**; der Assembler wird am Inhalt erkannt
+  - Mehrere Cursor, Rechteck-Auswahl, Klammer-Hervorhebung, Einklappen, Kommentar an/aus, Datum einfügen
+  - Zeichenkodierungen UTF-8 (mit/ohne BOM), UTF-16, Windows-1252, ISO-8859-1/-15, Mac Roman, DOS-CP850 · Zeilenenden LF/CRLF/CR
+  - Statusleiste mit Zeile/Spalte, Wörtern, Zeichen, Zeilen
+- **Hilfe**, Tastenkürzel, **Geschichte der Office-Programme** (von der Schreibmaschine über VisiCalc, WordStar, GEOS auf dem C64 und StarWriter bis heute), Info-Seite mit Lizenzen
+- Dateien per Drag & Drop öffnen, Nachfrage bei ungespeicherten Änderungen
+
+### Selbst bauen
+Benötigt Rust, Node.js 22 und unter Linux die WebKitGTK-Pakete (siehe Workflow).
+```
+npm install
+npm run dev          # App im Entwicklungsmodus starten
+npm run build        # App bauen
+npm run web          # nur die Oberfläche im Browser (http://localhost:5173)
+npm run check        # Typprüfung
+node --experimental-strip-types tests/text.test.ts   # Tests
+```
+Die GitHub-Action `.github/workflows/build.yml` baut bei jedem Push alle drei Versionen und bei einem Tag `v*` ein Release.
+
+Technik: **Tauri 2** (Rust) + **Svelte 5** + TypeScript, Editor **CodeMirror 6**.
+
+---
+
+## 🇬🇧 English
+
+SlaxxOFFICE combines the four building blocks of every office suite in **one** lean app – easy to use and focused on the basics. Files from Microsoft Office and OpenOffice/LibreOffice can be opened and saved.
+
+### Roadmap
+1. ✅ Shell, UI, day/night mode, German/English, help, about, history, **Text Editor**
+2. 🔜 **Word Editor** (.docx/.odt), spell checking for all European languages, AutoCorrect, PDF export
+3. 🔜 **Calculator** – spreadsheet (.xlsx/.ods/.csv), formulas, charts
+4. 🔜 **Presenter** (.pptx/.odp), simple transitions, full-screen show
+
+### Download
+Get the ready-to-run programs from **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (macOS Apple Silicon DMG, Windows installer/portable EXE, Linux AppImage/.deb).
+**macOS:** the app is not notarized – run once: `xattr -cr /Applications/SlaxxOFFICE.app`
+
+### Features (stage 1)
+One app with four modules, start page, mixed tabs · day/night mode, German/English · **Text Editor** with case conversion (UPPER, lower, Sentence, Title, tOGGLE, camelCase, snake_case, kebab-case), line tools (sort, unique, remove empty, trim, reverse, shuffle, join), find & replace with regex, go to line, syntax highlighting for 60+ languages including **ACME, KickAssembler, ca65, 64tass, DASM** and **C64 BASIC V2**, multiple cursors, encodings (UTF-8/16, Windows-1252, ISO-8859-1/15, Mac Roman, CP850) and line endings (LF/CRLF/CR) · built-in help, shortcuts, **history of office software** and license page.
+
+### Build
+```
+npm install
+npm run dev
+npm run build
+```
+
+### License
+GPL-3.0-or-later – see [LICENSE](LICENSE).

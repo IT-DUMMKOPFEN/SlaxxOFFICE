@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SlaxxOFFICE",
+  "version": "0.1.0",
+  "identifier": "de.itdummkopfen.slaxxoffice",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run web",
+    "beforeBuildCommand": "npm run web:build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SlaxxOFFICE",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 960,
+        "minHeight": 600,
+        "center": true,
+        "dragDropEnabled": true,
+        "backgroundColor": "#060e1c"
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "publisher": "IT-DUMMKOPFEN",
+    "copyright": "© IT-DUMMKOPFEN – GPL-3.0",
+    "category": "Productivity",
+    "shortDescription": "Text, Dokumente, Tabellen und Präsentationen in einer App",
+    "longDescription": "SlaxxOFFICE vereint Text Editor, Word Editor, Kalkulator (Tabellenkalkulation) und Presenter in einer einfachen, schlanken App. Done by IT-DUMMKOPFEN.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "fileAssociations": [
+      { "ext": ["txt", "md", "asm", "s", "a", "bas", "log", "csv", "ini", "cfg"], "name": "SlaxxOFFICE Text", "description": "Textdatei", "role": "Editor" },
+      { "ext": ["docx", "odt", "rtf"], "name": "SlaxxOFFICE Dokument", "description": "Dokument", "role": "Editor" },
+      { "ext": ["xlsx", "ods"], "name": "SlaxxOFFICE Tabelle", "description": "Tabelle", "role": "Editor" },
+      { "ext": ["pptx", "odp"], "name": "SlaxxOFFICE Präsentation", "description": "Präsentation", "role": "Editor" }
+    ],
+    "macOS": { "minimumSystemVersion": "11.0", "signingIdentity": "-" },
+    "windows": {
+      "nsis": { "languages": ["German", "English"], "displayLanguageSelector": true, "installerIcon": "icons/icon.ico" }
+    },
+    "linux": { "appimage": { "bundleMediaFramework": false } }
+  }
+}
