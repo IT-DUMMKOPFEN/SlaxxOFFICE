@@ -34,11 +34,11 @@ export const apis = new Map<number, EditorApi>();
 let nextId = 1;
 const counters: Record<Kind, number> = { text: 0, word: 0, calc: 0, present: 0 };
 
-export const ready: Record<Kind, boolean> = { text: true, word: false, calc: false, present: false };
+export const ready: Record<Kind, boolean> = { text: true, word: true, calc: false, present: false };
 
 export const KIND_EXT: Record<Kind, string> = { text: 'txt', word: 'docx', calc: 'xlsx', present: 'pptx' };
 
-const WORD = ['docx', 'odt', 'rtf'];
+const WORD = ['docx', 'odt'];
 const CALC = ['xlsx', 'ods'];
 const PRESENT = ['pptx', 'odp'];
 const LEGACY: Record<string, string> = { doc: 'docx', xls: 'xlsx', ppt: 'pptx' };
@@ -64,7 +64,7 @@ export function filtersFor(kind: Kind | 'all'): FileFilter[] {
   const present: FileFilter = { name: n('Präsentationen (PowerPoint, Impress)', 'Presentations (PowerPoint, Impress)'), extensions: PRESENT };
   const all: FileFilter = { name: n('Alle Dateien', 'All files'), extensions: ['*'] };
   if (kind === 'text') return [text, all];
-  if (kind === 'word') return [word, all];
+  if (kind === 'word') return [word, { name: 'HTML', extensions: ['html'] }, { name: n('Nur Text', 'Plain text'), extensions: ['txt'] }, all];
   if (kind === 'calc') return [calc, all];
   if (kind === 'present') return [present, all];
   const office: FileFilter = { name: n('Alle unterstützten Dateien', 'All supported files'), extensions: [...WORD, ...CALC, ...PRESENT, ...text.extensions] };
@@ -188,15 +188,43 @@ export async function saveDoc(doc: Doc | undefined = activeDoc(), as = false): P
 }
 
 /** Ask-dialog (handled by App.svelte) */
-export const ask = $state<{ open: boolean; title: string; text: string; buttons: { id: string; label: string; primary?: boolean; danger?: boolean }[]; resolve: ((id: string) => void) | null }>({
-  open: false, title: '', text: '', buttons: [], resolve: null,
+export const ask = $state<{ open: boolean; title: string; text: string; input: string | null; buttons: { id: string; label: string; primary?: boolean; danger?: boolean }[]; resolve: ((id: string) => void) | null }>({
+  open: false, title: '', text: '', input: null, buttons: [], resolve: null,
 });
 
 export function askUser(title: string, text: string, buttons: typeof ask.buttons): Promise<string> {
   return new Promise((resolve) => {
-    ask.title = title; ask.text = text; ask.buttons = buttons; ask.open = true;
+    ask.title = title; ask.text = text; ask.buttons = buttons; ask.input = null; ask.open = true;
     ask.resolve = (id) => { ask.open = false; resolve(id); };
   });
+}
+
+/** Ask for a line of text. Resolves null when cancelled. */
+export function promptUser(title: string, label: string, value = ''): Promise<string | null> {
+  return new Promise((resolve) => {
+    ask.title = title; ask.text = label; ask.input = value; ask.open = true;
+    ask.buttons = [{ id: 'cancel', label: t('dlg.cancel') }, { id: 'ok', label: t('dlg.ok'), primary: true }];
+    ask.resolve = (id) => { ask.open = false; resolve(id === 'ok' ? (ask.input ?? '') : null); };
+  });
+}
+
+/** Export the document in another format without changing its file name (e.g. PDF). */
+export async function exportDoc(doc: Doc | undefined, ext: string, filterName: string): Promise<boolean> {
+  if (!doc) return false;
+  const api = apis.get(doc.id);
+  if (!api) return false;
+  const base = (doc.path ? baseName(doc.path) : doc.title).replace(/\.[^.]+$/, '');
+  const p = await pickSavePath(t('menu.exportPdf').replace(' …', ''), `${base}.${ext}`, [{ name: filterName, extensions: [ext] }]);
+  if (!p) return false;
+  try {
+    const target = extOf(p) ? p : `${p}.${ext}`;
+    await saveBytes(target, await api.serialize(ext), ext === 'pdf' ? 'application/pdf' : undefined);
+    toast(t('msg.saved', { name: baseName(target) }), 'ok');
+    return true;
+  } catch (e) {
+    toast(t('msg.saveFailed', { err: String(e) }), 'error', 6000);
+    return false;
+  }
 }
 
 export async function closeDoc(id: number, force = false): Promise<boolean> {

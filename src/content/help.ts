@@ -64,8 +64,50 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
   },
   {
     id: 'word', icon: 'word',
-    de: ['Word Editor', '<p>Der Word Editor für formatierte Dokumente (.docx, .odt) folgt in der nächsten Etappe – mit Rechtschreibprüfung für alle europäischen Sprachen und PDF-Export.</p>'],
-    en: ['Word Editor', '<p>The Word Editor for formatted documents (.docx, .odt) follows in the next stage – with spell checking for all European languages and PDF export.</p>'],
+    de: ['Word Editor', `
+<p>Der Word Editor ist für <b>formatierte Dokumente</b>: Briefe, Berichte, Bewerbungen. Er öffnet und speichert <b>.docx</b> (Microsoft Word) und <b>.odt</b> (OpenOffice/LibreOffice) und exportiert als <b>PDF</b>, HTML oder reinen Text.</p>
+<h4>Formatieren</h4>
+<ul>
+<li>Formatvorlage (Standard, Überschrift 1–4, Zitat, Code), Schriftart und -größe, <b>A+</b>/<b>A−</b> für größer/kleiner.</li>
+<li><b>Fett</b> <kbd>Strg/⌘+B</kbd>, <i>Kursiv</i> <kbd>Strg/⌘+I</kbd>, Unterstrichen <kbd>Strg/⌘+U</kbd>, Durchgestrichen, Hoch- und Tiefgestellt, Schriftfarbe, Hervorheben, Formatierung löschen.</li>
+<li>Ausrichtung links, zentriert, rechts, Blocksatz, Zeilenabstand, Einzug, Aufzählungen und Nummerierungen (mit <kbd>Tab</kbd> verschachteln).</li>
+<li>Groß-/Kleinschreibung umwandeln über <b>Format → Groß-/Kleinschreibung</b>.</li>
+</ul>
+<h4>Einfügen</h4>
+<p>Bilder (auch per Einfügen oder Ziehen, Größe mit den Ecken ändern), Tabellen über das Raster (Zeilen/Spalten einfügen, löschen, Zellen verbinden per Rechtsklick), Links <kbd>Strg/⌘+K</kbd>, Trennlinie und Seitenumbruch <kbd>Strg/⌘+Enter</kbd>.</p>
+<h4>Seite</h4>
+<p>Über das Seiten-Symbol: Papierformat (A4, A5, US Letter, US Legal), Hoch-/Querformat, Ränder und Seitenzahlen. <b>Kopf- und Fußzeile</b> schreibst du direkt oben und unten auf das Blatt. Die gestrichelten Linien zeigen ungefähr, wo eine neue Seite beginnt.</p>
+<h4>Rechtschreibprüfung</h4>
+<p>Falsch geschriebene Wörter werden rot unterkringelt. <b>Rechtsklick</b> zeigt Vorschläge, „Alle ignorieren“ und „Zum Wörterbuch hinzufügen“. Rechts in der Werkzeugleiste wählst du die Sprache – beim Öffnen erkennt SlaxxOFFICE die Sprache des Dokuments automatisch.</p>
+<p>Deutsch (Deutschland, Österreich, Schweiz) und Englisch (USA, Großbritannien) sind eingebaut und funktionieren offline. <b>Über 40 weitere europäische Sprachen</b> (mit ⤓ markiert) werden beim ersten Auswählen einmalig aus dem Internet geladen. Eigene Wörter verwaltest du unter <b>Extras → Benutzerwörterbuch</b>.</p>
+<h4>AutoKorrektur</h4>
+<p>Während du tippst: Satzanfang groß, ZWei GRoßbuchstaben, typische Tippfehler („udn“ → „und“, „teh“ → „the“), typografische Anführungszeichen („…“ bzw. “…”), (c) → ©, ... → …, -> → →, Bindestrich zwischen Wörtern → Gedankenstrich. Eine Korrektur machst du direkt danach mit <kbd>Rücktaste</kbd> rückgängig. Abschalten unter <b>Extras</b> oder unten in der Statusleiste.</p>
+<h4>Suchen und Ersetzen</h4>
+<p><kbd>Strg/⌘+F</kbd> öffnet die Suchleiste mit Ersetzen, Groß/klein, ganzem Wort und regulären Ausdrücken. <kbd>Enter</kbd> springt weiter, <kbd>⇧+Enter</kbd> zurück.</p>
+<h4>Gut zu wissen</h4>
+<p>SlaxxOFFICE konzentriert sich auf die Basics. Sehr komplexe Layouts (Textfelder, Spalten, Fußnoten, Änderungsverfolgung, Inhaltsverzeichnisse) werden vereinfacht übernommen. Die alten Binärformate .doc lassen sich nicht öffnen – in Word oder LibreOffice als .docx speichern.</p>`],
+    en: ['Word Editor', `
+<p>The Word Editor is for <b>formatted documents</b>: letters, reports, applications. It opens and saves <b>.docx</b> (Microsoft Word) and <b>.odt</b> (OpenOffice/LibreOffice) and exports to <b>PDF</b>, HTML or plain text.</p>
+<h4>Formatting</h4>
+<ul>
+<li>Paragraph style (Normal, Heading 1–4, Quote, Code), font and size, <b>A+</b>/<b>A−</b> to grow/shrink.</li>
+<li><b>Bold</b> <kbd>Ctrl/⌘+B</kbd>, <i>Italic</i> <kbd>Ctrl/⌘+I</kbd>, Underline <kbd>Ctrl/⌘+U</kbd>, strikethrough, super-/subscript, font colour, highlight, clear formatting.</li>
+<li>Align left, center, right, justify, line spacing, indentation, bullets and numbering (nest with <kbd>Tab</kbd>).</li>
+<li>Change case via <b>Format → Change case</b>.</li>
+</ul>
+<h4>Insert</h4>
+<p>Pictures (also by pasting or dragging, resize with the corners), tables via the grid (insert/delete rows and columns, merge cells with a right click), links <kbd>Ctrl/⌘+K</kbd>, horizontal line and page break <kbd>Ctrl/⌘+Enter</kbd>.</p>
+<h4>Page</h4>
+<p>Use the page icon for paper size (A4, A5, US Letter, US Legal), portrait/landscape, margins and page numbers. Type the <b>header and footer</b> directly at the top and bottom of the sheet. Dashed lines show roughly where a new page starts.</p>
+<h4>Spell checking</h4>
+<p>Misspelled words get a red squiggle. <b>Right-click</b> shows suggestions, “Ignore all” and “Add to dictionary”. Choose the language on the right of the toolbar – when opening a file SlaxxOFFICE detects the document language automatically.</p>
+<p>German (Germany, Austria, Switzerland) and English (US, UK) are built in and work offline. <b>More than 40 other European languages</b> (marked ⤓) are downloaded once when you first select them. Manage your own words under <b>Tools → Personal dictionary</b>.</p>
+<h4>AutoCorrect</h4>
+<p>While typing: capital letter at sentence start, TWo INitial CApitals, common typos (“teh” → “the”), typographic quotes (“…” or „…“), (c) → ©, ... → …, -> → →, hyphen between words → en dash. Undo a correction right away with <kbd>Backspace</kbd>. Switch it off under <b>Tools</b> or in the status bar.</p>
+<h4>Find and replace</h4>
+<p><kbd>Ctrl/⌘+F</kbd> opens the search bar with replace, match case, whole word and regular expressions. <kbd>Enter</kbd> goes to the next match, <kbd>⇧+Enter</kbd> back.</p>
+<h4>Good to know</h4>
+<p>SlaxxOFFICE focuses on the basics. Very complex layouts (text boxes, columns, footnotes, track changes, tables of contents) are simplified. The old binary .doc format cannot be opened – save it as .docx in Word or LibreOffice first.</p>`],
   },
   {
     id: 'calc', icon: 'calc',
@@ -102,4 +144,10 @@ export const SHORTCUTS: { de: string; en: string; keys: string }[] = [
   { de: 'Datum/Uhrzeit einfügen', en: 'Insert date/time', keys: 'F5' },
   { de: 'Zeilenumbruch an/aus', en: 'Toggle word wrap', keys: 'Alt+Z' },
   { de: 'Weiterer Cursor', en: 'Add cursor', keys: 'Alt+Klick / Alt+click' },
+  { de: 'Word: Fett / Kursiv / Unterstrichen', en: 'Word: bold / italic / underline', keys: 'Mod+B / Mod+I / Mod+U' },
+  { de: 'Word: Link einfügen', en: 'Word: insert link', keys: 'Mod+K' },
+  { de: 'Word: Überschrift 1–3 / Standard', en: 'Word: heading 1–3 / normal', keys: 'Mod+Alt+1…3 / Mod+Alt+0' },
+  { de: 'Word: Zentriert / Blocksatz', en: 'Word: center / justify', keys: '⇧+Mod+E / ⇧+Mod+J' },
+  { de: 'Word: Aufzählung / Nummerierung', en: 'Word: bullets / numbering', keys: '⇧+Mod+8 / ⇧+Mod+7' },
+  { de: 'Word: Seitenumbruch', en: 'Word: page break', keys: 'Mod+Enter' },
 ];

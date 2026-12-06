@@ -3,7 +3,11 @@
 // files passed on start (or opened via Finder/Explorer) and the close guard.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::sync::Mutex;
+mod spell;
+
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -13,6 +17,12 @@ use tauri_plugin_dialog::DialogExt;
 struct AppState {
     guard: Mutex<bool>,
     pending_files: Mutex<Vec<String>>,
+}
+
+#[derive(Default)]
+struct SpellState {
+    dicts: Mutex<HashMap<String, Arc<spell::Dictionary>>>,
+    personal: Mutex<Option<HashSet<String>>>,
 }
 
 #[derive(serde::Deserialize)]
@@ -141,6 +151,153 @@ fn quit_app(app: AppHandle, state: State<'_, AppState>) {
     app.exit(0);
 }
 
+// ------------------------------------------------------------------ spell checking
+
+fn valid_lang(code: &str) -> bool {
+    !code.is_empty() && code.len() < 16 && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
+fn user_dict_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("dictionaries");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+fn bundled_dict_dir(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resource_dir().ok().map(|d| d.join("dictionaries"))
+}
+
+/// Folder that contains index.aff/index.dic for a language (user download wins over bundled).
+fn dict_folder(app: &AppHandle, lang: &str) -> Option<PathBuf> {
+    let mut cands = Vec::new();
+    if let Ok(u) = user_dict_dir(app) {
+        cands.push(u.join(lang));
+    }
+    if let Some(b) = bundled_dict_dir(app) {
+        cands.push(b.join(lang));
+    }
+    cands.into_iter().find(|d| d.join("index.aff").is_file() && d.join("index.dic").is_file())
+}
+
+fn get_dict(app: &AppHandle, state: &SpellState, lang: &str) -> Result<Arc<spell::Dictionary>, String> {
+    if !valid_lang(lang) {
+        return Err("invalid language".into());
+    }
+    if let Some(d) = state.dicts.lock().unwrap().get(lang) {
+        return Ok(d.clone());
+    }
+    let folder = dict_folder(app, lang).ok_or_else(|| format!("dictionary {} not installed", lang))?;
+    let aff = std::fs::read_to_string(folder.join("index.aff")).map_err(|e| e.to_string())?;
+    let dic = std::fs::read_to_string(folder.join("index.dic")).map_err(|e| e.to_string())?;
+    let d = Arc::new(spell::load(&aff, &dic)?);
+    state.dicts.lock().unwrap().insert(lang.to_string(), d.clone());
+    Ok(d)
+}
+
+fn personal_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("personal-dictionary.txt"))
+}
+
+fn with_personal<R>(app: &AppHandle, state: &SpellState, f: impl FnOnce(&mut HashSet<String>) -> R) -> R {
+    let mut guard = state.personal.lock().unwrap();
+    if guard.is_none() {
+        let set: HashSet<String> = personal_path(app)
+            .ok()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .map(|s| s.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect())
+            .unwrap_or_default();
+        *guard = Some(set);
+    }
+    f(guard.as_mut().unwrap())
+}
+
+fn save_personal(app: &AppHandle, words: &HashSet<String>) -> Result<(), String> {
+    let p = personal_path(app)?;
+    if let Some(dir) = p.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let mut list: Vec<&String> = words.iter().collect();
+    list.sort();
+    let text: Vec<&str> = list.iter().map(|s| s.as_str()).collect();
+    std::fs::write(p, text.join("\n")).map_err(|e| e.to_string())
+}
+
+/// Installed languages: (code, bundled)
+#[tauri::command]
+async fn spell_installed(app: AppHandle) -> Vec<(String, bool)> {
+    let mut out: Vec<(String, bool)> = Vec::new();
+    let scan = |dir: Option<PathBuf>, bundled: bool, out: &mut Vec<(String, bool)>| {
+        if let Some(Ok(rd)) = dir.map(std::fs::read_dir) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if e.path().join("index.dic").is_file() && !out.iter().any(|(c, _)| c == &name) {
+                    out.push((name, bundled));
+                }
+            }
+        }
+    };
+    scan(bundled_dict_dir(&app), true, &mut out);
+    scan(user_dict_dir(&app).ok(), false, &mut out);
+    out
+}
+
+/// Store a downloaded dictionary file (header x-lang, x-name = index.aff | index.dic | license)
+#[tauri::command]
+async fn spell_install_file(app: AppHandle, state: State<'_, SpellState>, request: Request<'_>) -> Result<(), String> {
+    let lang = header(&request, "x-lang").ok_or("missing lang")?;
+    let name = header(&request, "x-name").ok_or("missing name")?;
+    if !valid_lang(&lang) || !["index.aff", "index.dic", "license"].contains(&name.as_str()) {
+        return Err("invalid file".into());
+    }
+    let data = match request.body() {
+        InvokeBody::Raw(data) => data.clone(),
+        _ => return Err("expected binary body".into()),
+    };
+    let dir = user_dict_dir(&app)?.join(&lang);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::write(dir.join(&name), data).map_err(|e| e.to_string())?;
+    state.dicts.lock().unwrap().remove(&lang);
+    Ok(())
+}
+
+/// Returns the misspelled words of the list.
+#[tauri::command]
+async fn spell_check(app: AppHandle, state: State<'_, SpellState>, lang: String, words: Vec<String>) -> Result<Vec<String>, String> {
+    let dict = get_dict(&app, &state, &lang)?;
+    let personal: HashSet<String> = with_personal(&app, &state, |p| p.clone());
+    Ok(words
+        .into_iter()
+        .filter(|w| !personal.contains(w) && !spell::check(&dict, w))
+        .collect())
+}
+
+#[tauri::command]
+async fn spell_suggest(app: AppHandle, state: State<'_, SpellState>, lang: String, word: String) -> Result<Vec<String>, String> {
+    let dict = get_dict(&app, &state, &lang)?;
+    let mut s = spell::suggest(&dict, &word);
+    s.truncate(8);
+    Ok(s)
+}
+
+#[tauri::command]
+async fn spell_personal(app: AppHandle, state: State<'_, SpellState>, add: Option<String>, remove: Option<String>) -> Result<Vec<String>, String> {
+    with_personal(&app, &state, |p| {
+        let mut changed = false;
+        if let Some(w) = add {
+            changed |= p.insert(w.trim().to_string());
+        }
+        if let Some(w) = remove {
+            changed |= p.remove(w.trim());
+        }
+        if changed {
+            save_personal(&app, p)?;
+        }
+        let mut v: Vec<String> = p.iter().cloned().collect();
+        v.sort();
+        Ok(v)
+    })
+}
+
 fn main() {
     let builder = tauri::Builder::default();
     // our own shortcuts (Cmd+Z, Cmd+F, …) must reach the web view, so no default macOS menu
@@ -150,6 +307,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
+        .manage(SpellState::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.state::<AppState>();
@@ -169,7 +327,12 @@ fn main() {
             startup_files,
             smoke_path,
             set_close_guard,
-            quit_app
+            quit_app,
+            spell_installed,
+            spell_install_file,
+            spell_check,
+            spell_suggest,
+            spell_personal
         ])
         .build(tauri::generate_context!())
         .expect("error while building SlaxxOFFICE");

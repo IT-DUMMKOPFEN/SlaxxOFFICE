@@ -14,7 +14,7 @@ SlaxxOFFICE vereint die vier Grundbausteine aller gängigen Office-Pakete in **e
 | Etappe | Inhalt | Status |
 |---|---|---|
 | 1 | Grundgerüst, Oberfläche, Tag/Nacht, Deutsch/English, Hilfe, Info, Geschichte, **Text Editor** | ✅ fertig |
-| 2 | **Word Editor** (.docx/.odt), Rechtschreibprüfung für alle europäischen Sprachen, AutoKorrektur, PDF-Export | 🔜 |
+| 2 | **Word Editor** (.docx/.odt), Rechtschreibprüfung für alle europäischen Sprachen, AutoKorrektur, PDF-Export | ✅ fertig |
 | 3 | **Kalkulator** – Tabellenkalkulation (.xlsx/.ods/.csv), Formeln, Diagramme | 🔜 |
 | 4 | **Presenter** (.pptx/.odp), einfache Übergänge, Vollbild-Vortrag | 🔜 |
 
@@ -32,7 +32,7 @@ Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFE
 xattr -cr /Applications/SlaxxOFFICE.app
 ```
 
-### Funktionen (Etappe 1)
+### Funktionen
 - **Eine App, vier Module** mit Modulleiste, Startseite (Neu, Öffnen, zuletzt geöffnet) und Reitern – auch gemischt (Text, Dokument, Tabelle, Präsentation nebeneinander)
 - **Tag- und Nachtmodus**, **Deutsch & Englisch** jederzeit umschaltbar
 - **Text Editor**
@@ -43,6 +43,14 @@ xattr -cr /Applications/SlaxxOFFICE.app
   - Mehrere Cursor, Rechteck-Auswahl, Klammer-Hervorhebung, Einklappen, Kommentar an/aus, Datum einfügen
   - Zeichenkodierungen UTF-8 (mit/ohne BOM), UTF-16, Windows-1252, ISO-8859-1/-15, Mac Roman, DOS-CP850 · Zeilenenden LF/CRLF/CR
   - Statusleiste mit Zeile/Spalte, Wörtern, Zeichen, Zeilen
+- **Word Editor**
+  - Öffnen und Speichern von **.docx** (Microsoft Word) und **.odt** (OpenOffice/LibreOffice), Export als **PDF**, HTML und Text
+  - Formatvorlagen (Standard, Überschrift 1–4, Zitat, Code), Schriftart/-größe, fett, kursiv, unterstrichen, durchgestrichen, hoch/tief, Schriftfarbe, Hervorheben
+  - Ausrichtung, Zeilenabstand, Einzug, Aufzählungen und Nummerierungen, Tabellen (Raster-Auswahl, Zeilen/Spalten, Zellen verbinden), Bilder (einfügen, ziehen, Größe ändern), Links, Trennlinie, Seitenumbruch
+  - Seitenansicht mit Papierformat (A4, A5, Letter, Legal), Hoch-/Querformat, Ränder, Kopf-/Fußzeile, Seitenzahlen
+  - **Rechtschreibprüfung** mit Vorschlägen per Rechtsklick und Benutzerwörterbuch: Deutsch (DE/AT/CH) und Englisch (US/UK) eingebaut, **über 40 weitere europäische Sprachen** werden bei Bedarf einmalig geladen; die Sprache eines Dokuments wird automatisch erkannt
+  - **AutoKorrektur** (Satzanfang, ZWei GRoßbuchstaben, Tippfehler, „…“-Anführungszeichen, ©, …, →, Gedankenstrich) – mit Rücktaste rückgängig
+  - Suchen & Ersetzen mit Regex, Wort- und Zeichenzähler, Zoom
 - **Hilfe**, Tastenkürzel, **Geschichte der Office-Programme** (von der Schreibmaschine über VisiCalc, WordStar, GEOS auf dem C64 und StarWriter bis heute), Info-Seite mit Lizenzen
 - Dateien per Drag & Drop öffnen, Nachfrage bei ungespeicherten Änderungen
 
@@ -58,7 +66,7 @@ node --experimental-strip-types tests/text.test.ts   # Tests
 ```
 Die GitHub-Action `.github/workflows/build.yml` baut bei jedem Push alle drei Versionen und bei einem Tag `v*` ein Release.
 
-Technik: **Tauri 2** (Rust) + **Svelte 5** + TypeScript, Editor **CodeMirror 6**.
+Technik: **Tauri 2** (Rust) + **Svelte 5** + TypeScript · Text Editor: **CodeMirror 6** · Word Editor: **Tiptap/ProseMirror**, eigene DOCX/ODT-Leser, `docx` und `pdfmake` zum Schreiben · Rechtschreibung: **spellbook** (Hunspell-kompatibel, in Rust) mit Wörterbüchern aus [wooorm/dictionaries](https://github.com/wooorm/dictionaries) (jeweils eigene Lizenz, siehe `src-tauri/dictionaries`).
 
 ---
 
@@ -68,7 +76,7 @@ SlaxxOFFICE combines the four building blocks of every office suite in **one** l
 
 ### Roadmap
 1. ✅ Shell, UI, day/night mode, German/English, help, about, history, **Text Editor**
-2. 🔜 **Word Editor** (.docx/.odt), spell checking for all European languages, AutoCorrect, PDF export
+2. ✅ **Word Editor** (.docx/.odt), spell checking for all European languages, AutoCorrect, PDF export
 3. 🔜 **Calculator** – spreadsheet (.xlsx/.ods/.csv), formulas, charts
 4. 🔜 **Presenter** (.pptx/.odp), simple transitions, full-screen show
 
@@ -76,8 +84,8 @@ SlaxxOFFICE combines the four building blocks of every office suite in **one** l
 Get the ready-to-run programs from **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (macOS Apple Silicon DMG, Windows installer/portable EXE, Linux AppImage/.deb).
 **macOS:** the app is not notarized – run once: `xattr -cr /Applications/SlaxxOFFICE.app`
 
-### Features (stage 1)
-One app with four modules, start page, mixed tabs · day/night mode, German/English · **Text Editor** with case conversion (UPPER, lower, Sentence, Title, tOGGLE, camelCase, snake_case, kebab-case), line tools (sort, unique, remove empty, trim, reverse, shuffle, join), find & replace with regex, go to line, syntax highlighting for 60+ languages including **ACME, KickAssembler, ca65, 64tass, DASM** and **C64 BASIC V2**, multiple cursors, encodings (UTF-8/16, Windows-1252, ISO-8859-1/15, Mac Roman, CP850) and line endings (LF/CRLF/CR) · built-in help, shortcuts, **history of office software** and license page.
+### Features
+One app with four modules, start page, mixed tabs · day/night mode, German/English · **Text Editor** with case conversion (UPPER, lower, Sentence, Title, tOGGLE, camelCase, snake_case, kebab-case), line tools (sort, unique, remove empty, trim, reverse, shuffle, join), find & replace with regex, go to line, syntax highlighting for 60+ languages including **ACME, KickAssembler, ca65, 64tass, DASM** and **C64 BASIC V2**, multiple cursors, encodings (UTF-8/16, Windows-1252, ISO-8859-1/15, Mac Roman, CP850) and line endings (LF/CRLF/CR) · **Word Editor**: open/save .docx and .odt, export PDF/HTML/text, styles, fonts, colours, alignment, line spacing, lists, tables, pictures, links, page breaks, page setup with header/footer and page numbers, find & replace · **spell checking** with suggestions and a personal dictionary – German and English built in, 40+ further European languages downloaded on demand, document language detected automatically · **AutoCorrect** · built-in help, shortcuts, **history of office software** and license page.
 
 ### Build
 ```

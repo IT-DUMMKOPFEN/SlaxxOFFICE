@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>word io test</title></head>
+<body><pre id="out">running</pre>
+<script type="module">
+import { importWord, exportWord } from '/src/modules/word/io/index.ts';
+import { defaultMeta } from '/src/modules/word/io/model.ts';
+
+// 2x2 red PNG
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMCJzGBgYAABXBgP9ixhHiwAAAABJRU5ErkJggg==';
+const T = (text, marks) => (marks ? { type: 'text', text, marks } : { type: 'text', text });
+const P = (content, attrs) => ({ type: 'paragraph', attrs: attrs ?? {}, content });
+export const sample = {
+  type: 'doc', content: [
+    { type: 'heading', attrs: { level: 1 }, content: [T('Überschrift Eins')] },
+    P([T('Normal, '), T('fett', [{ type: 'bold' }]), T(', '), T('kursiv', [{ type: 'italic' }]), T(', '), T('unterstrichen', [{ type: 'underline' }]), T(', '),
+       T('rot 14pt Georgia', [{ type: 'textStyle', attrs: { color: '#c0392b', fontSize: '14pt', fontFamily: 'Georgia' } }]), T(', '),
+       T('markiert', [{ type: 'highlight', attrs: { color: '#ffff00' } }]), T(' H'), T('2', [{ type: 'subscript' }]), T('O m'), T('2', [{ type: 'superscript' }]), T(' '),
+       T('Link', [{ type: 'link', attrs: { href: 'https://github.com/IT-DUMMKOPFEN' } }])]),
+    P([T('Zentriert mit Zeilenabstand 1,5')], { textAlign: 'center', lineHeight: '1.5' }),
+    P([T('Eingerückt')], { indent: 2 }),
+    { type: 'heading', attrs: { level: 2 }, content: [T('Listen')] },
+    { type: 'bulletList', content: [
+      { type: 'listItem', content: [P([T('Punkt A')]), { type: 'bulletList', content: [{ type: 'listItem', content: [P([T('Unterpunkt A1')])] }] }] },
+      { type: 'listItem', content: [P([T('Punkt B')])] } ] },
+    { type: 'orderedList', attrs: { start: 1 }, content: [
+      { type: 'listItem', content: [P([T('Erstens')])] }, { type: 'listItem', content: [P([T('Zweitens')])] } ] },
+    { type: 'table', content: [
+      { type: 'tableRow', content: [
+        { type: 'tableHeader', attrs: { colspan: 1, rowspan: 1 }, content: [P([T('Name')])] },
+        { type: 'tableHeader', attrs: { colspan: 1, rowspan: 1 }, content: [P([T('Wert')])] } ] },
+      { type: 'tableRow', content: [
+        { type: 'tableCell', attrs: { colspan: 2, rowspan: 1 }, content: [P([T('Verbunden über zwei Spalten')])] } ] },
+      { type: 'tableRow', content: [
+        { type: 'tableCell', attrs: { colspan: 1, rowspan: 1 }, content: [P([T('C64')])] },
+        { type: 'tableCell', attrs: { colspan: 1, rowspan: 1 }, content: [P([T('64 KB')])] } ] } ] },
+    P([T('Bild: '), { type: 'image', attrs: { src: PNG, width: 40, height: 40 } }]),
+    { type: 'blockquote', content: [P([T('Ein Zitat.')])] },
+    { type: 'codeBlock', content: [T('lda #$00\nsta $d020')] },
+    { type: 'horizontalRule' },
+    { type: 'pageBreak' },
+    { type: 'heading', attrs: { level: 3 }, content: [T('Seite zwei')] },
+    P([T('Ende.')]),
+  ] };
+
+function summary(doc) {
+  const out = [];
+  const walk = (n, d = 0) => {
+    let line = '  '.repeat(d) + n.type;
+    if (n.attrs) {
+      const a = Object.entries(n.attrs).filter(([k, v]) => v !== null && v !== undefined && v !== 0 && !(k === 'colspan' && v === 1) && !(k === 'rowspan' && v === 1) && k !== 'colwidth' && k !== 'src' && k !== 'alt' && k !== 'title' && k !== 'height');
+      if (a.length) line += ' ' + JSON.stringify(Object.fromEntries(a));
+    }
+    if (n.type === 'text') line += ' "' + n.text + '"' + (n.marks ? ' ' + n.marks.map((m) => m.type + (m.attrs ? JSON.stringify(m.attrs) : '')).join(',') : '');
+    out.push(line);
+    for (const c of n.content ?? []) walk(c, d + 1);
+  };
+  walk(doc);
+  return out.join('\n');
+}
+
+const results = {};
+const meta = { ...defaultMeta(), header: 'Kopfzeile Test', footer: 'Fußzeile', pageNumbers: true };
+meta.page.size = 'A4';
+for (const ext of ['docx', 'odt']) {
+  try {
+    const bytes = await exportWord({ content: sample, meta }, ext, () => '', 'Test');
+    window['bytes_' + ext] = Array.from(bytes);
+    const back = await importWord(bytes, ext);
+    results[ext] = { size: bytes.length, meta: back.meta, summary: summary(back.content) };
+  } catch (e) { results[ext] = { error: String(e), stack: e.stack }; }
+}
+try {
+  const pdf = await exportWord({ content: sample, meta }, 'pdf', () => '', 'Test');
+  window.bytes_pdf = Array.from(pdf);
+  results.pdf = { size: pdf.length, head: String.fromCharCode(...pdf.slice(0, 5)) };
+} catch (e) { results.pdf = { error: String(e), stack: e.stack }; }
+results.original = summary(sample);
+window.importWord = importWord;
+window.summary = summary;
+document.getElementById('out').textContent = JSON.stringify(results, null, 1);
+window.done = true;
+</script></body></html>

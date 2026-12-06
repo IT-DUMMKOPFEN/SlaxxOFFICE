@@ -4,6 +4,8 @@ import { settings, persist, dialogs } from './state.svelte';
 import { docs, newDoc, openDialog, openPath, saveDoc, closeDoc, activeDoc, activeApi, cycleTab, askUser } from './docs.svelte';
 import { quitApp, baseName } from './platform';
 import type { MenuItem } from './menu';
+import { wt } from '../modules/word/i18n';
+import { SPELL_LANGS } from './spell';
 
 export const exec = (cmd: string, arg?: unknown) => activeApi()?.exec(cmd, arg);
 
@@ -61,6 +63,7 @@ export function fileMenu(): MenuItem[] {
     'sep',
     { label: t('menu.save'), icon: 'save', kbd: `${mk()}+S`, disabled: !doc, action: () => saveDoc() },
     { label: t('menu.saveAs'), kbd: `⇧+${mk()}+S`, disabled: !doc, action: () => saveDoc(undefined, true) },
+    { label: t('menu.exportPdf'), icon: 'pdf', disabled: !doc || doc.kind === 'text', action: () => exec('pdf') },
     'sep',
     { label: t('menu.close'), icon: 'x', kbd: `${mk()}+W`, disabled: !doc, action: () => doc && closeDoc(doc.id) },
     { label: t('menu.quit'), icon: 'quit', kbd: `${mk()}+Q`, action: quit },
@@ -182,4 +185,99 @@ export function handleGlobalKey(e: KeyboardEvent) {
   else if (k === '+' || k === '=') { e.preventDefault(); zoom(1); }
   else if (k === '-') { e.preventDefault(); zoom(-1); }
   else if (k === '0') { e.preventDefault(); zoom(0); }
+}
+
+// ------------------------------------------------------------------ Word Editor menus
+export function wordInsertMenu(): MenuItem[] {
+  return [
+    { label: wt('image') + ' …', icon: 'image', action: () => exec('image') },
+    { label: wt('table'), icon: 'table', action: () => exec('table') },
+    { label: wt('link') + ' …', icon: 'link', kbd: `${mk()}+K`, action: () => exec('link') },
+    { label: wt('hr'), icon: 'hr', action: () => exec('hr') },
+    { label: wt('pageBreak'), icon: 'pageBreak', kbd: `${mk()}+Enter`, action: () => exec('pageBreak') },
+    'sep',
+    { label: t('menu.insertDate'), icon: 'clock', action: () => exec('insertDate') },
+  ];
+}
+
+export function wordFormatMenu(): MenuItem[] {
+  return [
+    { label: wt('bold'), icon: 'bold', kbd: `${mk()}+B`, action: () => exec('bold') },
+    { label: wt('italic'), icon: 'italic', kbd: `${mk()}+I`, action: () => exec('italic') },
+    { label: wt('underline'), icon: 'underline', kbd: `${mk()}+U`, action: () => exec('underline') },
+    { label: wt('strike'), icon: 'strike', action: () => exec('strike') },
+    { label: wt('sup'), icon: 'sup', action: () => exec('sup') },
+    { label: wt('sub'), icon: 'sub', action: () => exec('sub') },
+    {
+      label: wt('caseMenu'), icon: 'case', sub: [
+        { label: t('menu.upper'), action: () => exec('case', 'upper') },
+        { label: t('menu.lower'), action: () => exec('case', 'lower') },
+        { label: t('menu.sentence'), action: () => exec('case', 'sentence') },
+        { label: t('menu.title'), action: () => exec('case', 'title') },
+        { label: t('menu.toggle'), action: () => exec('case', 'toggle') },
+      ],
+    },
+    { label: wt('clear'), icon: 'eraser', action: () => exec('clear') },
+    'sep',
+    {
+      label: wt('styleMenu'), icon: 'text', sub: [
+        { label: wt('styleNormal'), kbd: `${mk()}+Alt+0`, action: () => exec('style', 'p') },
+        { label: wt('h1'), kbd: `${mk()}+Alt+1`, action: () => exec('style', 'h1') },
+        { label: wt('h2'), kbd: `${mk()}+Alt+2`, action: () => exec('style', 'h2') },
+        { label: wt('h3'), kbd: `${mk()}+Alt+3`, action: () => exec('style', 'h3') },
+        { label: wt('h4'), action: () => exec('style', 'h4') },
+        { label: wt('quote'), icon: 'quote', action: () => exec('style', 'quote') },
+        { label: wt('code'), icon: 'code', action: () => exec('style', 'code') },
+      ],
+    },
+    {
+      label: wt('alignMenu'), icon: 'alignLeft', sub: [
+        { label: wt('left'), icon: 'alignLeft', kbd: `${mk()}+⇧+L`, action: () => exec('align', 'left') },
+        { label: wt('center'), icon: 'alignCenter', kbd: `${mk()}+⇧+E`, action: () => exec('align', 'center') },
+        { label: wt('right'), icon: 'alignRight', kbd: `${mk()}+⇧+R`, action: () => exec('align', 'right') },
+        { label: wt('justify'), icon: 'alignJustify', kbd: `${mk()}+⇧+J`, action: () => exec('align', 'justify') },
+      ],
+    },
+    { label: wt('bullets'), icon: 'listBullet', kbd: `${mk()}+⇧+8`, action: () => exec('bullets') },
+    { label: wt('numbers'), icon: 'listOrdered', kbd: `${mk()}+⇧+7`, action: () => exec('numbers') },
+    { label: wt('indent'), icon: 'indent', kbd: 'Tab', action: () => exec('indent') },
+    { label: wt('outdent'), icon: 'outdent', kbd: '⇧+Tab', action: () => exec('outdent') },
+    {
+      label: wt('lineHeight'), icon: 'lineHeight', sub: ['1', '1.15', '1.5', '2', '2.5', '3'].map((v) => ({
+        label: settings.lang === 'de' ? v.replace('.', ',') : v, action: () => exec('lineHeight', v === '1.15' ? null : v),
+      })),
+    },
+    'sep',
+    {
+      label: wt('pageSetup'), icon: 'page', sub: [
+        { label: 'A4', action: () => exec('pageSize', 'A4') },
+        { label: 'A5', action: () => exec('pageSize', 'A5') },
+        { label: 'US Letter', action: () => exec('pageSize', 'Letter') },
+        { label: 'US Legal', action: () => exec('pageSize', 'Legal') },
+        'sep',
+        { label: wt('portrait'), action: () => exec('landscape', false) },
+        { label: wt('landscape'), action: () => exec('landscape', true) },
+        'sep',
+        { label: wt('mNormal'), action: () => exec('margins', 25) },
+        { label: wt('mNarrow'), action: () => exec('margins', 13) },
+        { label: wt('mWide'), action: () => exec('margins', 35) },
+        'sep',
+        { label: wt('pageNumbers'), action: () => exec('pageNumbers') },
+      ],
+    },
+  ];
+}
+
+export function wordToolsMenu(): MenuItem[] {
+  const langs = [...SPELL_LANGS].sort((a, b) => a[settings.lang].localeCompare(b[settings.lang], settings.lang));
+  return [
+    { label: wt('spellOn'), icon: 'spell', checked: settings.spellCheck, action: () => exec('spellToggle') },
+    { label: wt('spellLang'), icon: 'globe', sub: langs.map((l) => ({ label: `${l[settings.lang]}`, hint: l.native, checked: settings.spellLang === l.code, action: () => exec('spellLang', l.code) })) },
+    { label: wt('personal'), icon: 'lines', action: () => exec('personal') },
+    'sep',
+    { label: wt('autocorrect'), icon: 'check', checked: settings.autoCorrect, action: () => exec('autocorrect') },
+    'sep',
+    { label: wt('find') + ' …', icon: 'search', kbd: `${mk()}+F`, action: () => exec('find') },
+    { label: wt('pdf') + ' …', icon: 'pdf', action: () => exec('pdf') },
+  ];
 }

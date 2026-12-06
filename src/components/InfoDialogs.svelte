@@ -19,6 +19,12 @@
     ['Svelte 5', 'MIT', 'https://svelte.dev'],
     ['CodeMirror 6 + Lezer', 'MIT', 'https://codemirror.net'],
     ['Vite', 'MIT', 'https://vitejs.dev'],
+    ['Tiptap + ProseMirror', 'MIT', 'https://tiptap.dev'],
+    ['docx', 'MIT', 'https://docx.js.org'],
+    ['JSZip', 'MIT / GPL-3.0', 'https://stuk.github.io/jszip/'],
+    ['pdfmake (Roboto: Apache-2.0)', 'MIT', 'https://pdfmake.github.io'],
+    ['spellbook', 'MPL-2.0', 'https://github.com/helix-editor/spellbook'],
+    ['Wörterbücher / Dictionaries', 'GPL / LGPL / MPL …', 'https://github.com/wooorm/dictionaries'],
   ];
 </script>
 
