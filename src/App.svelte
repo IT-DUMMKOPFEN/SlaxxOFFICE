@@ -67,7 +67,11 @@
         await new Promise((r) => setTimeout(r, 500));
         result.present = !!document.querySelector('.present-module .stage-slide');
         result.tabs = docs.list.length;
-        result.ok = result.editor === true && result.word === true && result.calc === true && result.present === true && docs.list.length === 4;
+        // bundled dictionaries must be found next to the binary
+        const { invoke } = await import('@tauri-apps/api/core');
+        const wrong = await invoke<string[]>('spell_check', { lang: 'de', words: ['Haus', 'Hauss'] }).catch((e) => [String(e)]);
+        result.spell = wrong.length === 1 && wrong[0] === 'Hauss';
+        result.ok = result.spell === true && result.editor === true && result.word === true && result.calc === true && result.present === true && docs.list.length === 4;
       } catch (e) { result.error = String(e); }
       await saveBytes(smoke, new TextEncoder().encode(JSON.stringify(result)));
       await quitApp();

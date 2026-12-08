@@ -1,7 +1,7 @@
 <p align="center"><img src="design/logo-512.png" width="160" alt="SlaxxOFFICE"></p>
 
 <h1 align="center">SlaxxOFFICE</h1>
-<p align="center"><b>Text Editor · Word Editor · Kalkulator · Presenter – alles in einer App</b><br>macOS (Apple Silicon) · Windows · Linux (AppImage / .deb)<br><i>Done by IT-DUMMKOPFEN</i></p>
+<p align="center"><b>Text Editor · Word Editor · Kalkulator · Presenter – alles in einer App</b><br>macOS (Apple Silicon) · Windows · Linux (tar.gz / .deb / AppImage)<br><i>Done by IT-DUMMKOPFEN</i></p>
 
 ---
 
@@ -19,18 +19,27 @@ SlaxxOFFICE vereint die vier Grundbausteine aller gängigen Office-Pakete in **e
 | 4 | **Presenter** (.pptx/.odp), einfache Übergänge, Vollbild-Vortrag, Referentenansicht, PDF-Export | ✅ fertig |
 
 ### Download
-Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (sobald eine Version getaggt ist), Zwischenstände als *Artifacts* bei den [Actions](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/actions).
+Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)**, Zwischenstände als *Artifacts* bei den [Actions](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/actions).
 
 | System | Datei |
 |---|---|
 | macOS (Apple Silicon M1–M4) | `SlaxxOFFICE-x.y.z-macOS-AppleSilicon.dmg` |
 | Windows 10/11 | `SlaxxOFFICE-x.y.z-Windows-Setup.exe` (Installer) oder `…-Portable.exe` |
-| Linux | `SlaxxOFFICE-x.y.z-Linux-x86_64.AppImage` oder `…-Linux-amd64.deb` |
+| Linux | `SlaxxOFFICE-x.y.z-Linux-x86_64.tar.gz` (normale App), `…-Linux-amd64.deb` oder `…-Linux-x86_64.AppImage` |
 
 **macOS:** DMG öffnen, SlaxxOFFICE in „Programme“ ziehen. Weil die App nicht von Apple notarisiert ist, einmalig im Terminal:
 ```
 xattr -cr /Applications/SlaxxOFFICE.app
 ```
+
+**Linux (normale App):** entpacken und installieren – danach steht SlaxxOFFICE im Startmenü unter „Büro“ und lässt sich mit „Öffnen mit“ für Office-Dateien verwenden:
+```
+tar xzf SlaxxOFFICE-x.y.z-Linux-x86_64.tar.gz
+cd SlaxxOFFICE-x.y.z-Linux-x86_64
+./install.sh                 # nur für dich, nach ~/.local (ohne sudo)
+sudo ./install.sh --system   # oder für alle Benutzer nach /usr/local
+```
+Ohne Installation geht auch `./slaxxoffice`, entfernen mit `./uninstall.sh`. Voraussetzung ist `libwebkit2gtk-4.1` (bei Linux Mint 21/22 und Ubuntu 22.04+ meist vorhanden).
 
 ### Funktionen
 - **Eine App, vier Module** mit Modulleiste, Startseite (Neu, Öffnen, zuletzt geöffnet) und Reitern – auch gemischt (Text, Dokument, Tabelle, Präsentation nebeneinander)
@@ -94,7 +103,7 @@ SlaxxOFFICE combines the four building blocks of every office suite in **one** l
 4. ✅ **Presenter** (.pptx/.odp), simple transitions, full-screen show, presenter view, PDF export
 
 ### Download
-Get the ready-to-run programs from **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (macOS Apple Silicon DMG, Windows installer/portable EXE, Linux AppImage/.deb).
+Get the ready-to-run programs from **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxOFFICE/releases)** (macOS Apple Silicon DMG, Windows installer/portable EXE, Linux tar.gz/.deb/AppImage). The Linux tar.gz is the normal app: unpack, run `./install.sh`, done.
 **macOS:** the app is not notarized – run once: `xattr -cr /Applications/SlaxxOFFICE.app`
 
 ### Features

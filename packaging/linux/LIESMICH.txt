@@ -1,0 +1,23 @@
+SlaxxOFFICE für Linux (x86_64)
+==============================
+
+Installieren (nur für dich, ohne sudo):
+    ./install.sh
+Danach findest du SlaxxOFFICE im Startmenü unter „Büro“.
+
+Für alle Benutzer:
+    sudo ./install.sh --system
+
+Ohne Installation direkt starten:
+    ./slaxxoffice
+
+Entfernen:
+    ./uninstall.sh        (bzw. sudo ./uninstall.sh --system)
+
+Voraussetzung: libwebkit2gtk-4.1 (bei Linux Mint 21/22 und Ubuntu 22.04+ meist schon da,
+sonst: sudo apt install libwebkit2gtk-4.1-0)
+
+-----------------------------------------------------------------------------
+Install for your user only:  ./install.sh   ·  for all users: sudo ./install.sh --system
+Run without installing:      ./slaxxoffice  ·  remove: ./uninstall.sh
+Requires libwebkit2gtk-4.1 (sudo apt install libwebkit2gtk-4.1-0).
