@@ -123,6 +123,7 @@ jobs:
         with:
           files: artifacts/*
           tag_name: ${{ inputs.release_tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
           name: SlaxxOFFICE ${{ inputs.release_tag || github.ref_name }}
           body: |
             SlaxxOFFICE ${{ inputs.release_tag || github.ref_name }} – Done by IT-DUMMKOPFEN

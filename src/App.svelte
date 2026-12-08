@@ -3,9 +3,9 @@
   import { settings, toasts, dialogs } from './lib/state.svelte';
   import { t } from './lib/i18n';
   import { icon } from './lib/icons';
-  import { docs, ask, newDoc, closeDoc, openPath, activeDoc, type Kind } from './lib/docs.svelte';
+  import { docs, ask, newDoc, closeDoc, openPath, activeDoc, activeApi, type Kind } from './lib/docs.svelte';
   import { newMenu, fileMenu, editMenu, textMenu, viewMenu, helpMenu, wordFormatMenu, wordInsertMenu, wordToolsMenu, calcDataMenu, calcInsertMenu, presentSlideMenu, presentInsertMenu, toggleTheme, setLang, handleGlobalKey, quit } from './lib/commands';
-  import { startupFiles, onTauriEvent, onFileDrop, smokePath, saveBytes, quitApp, isTauri } from './lib/platform';
+  import { startupFiles, onTauriEvent, onFileDrop, smokePath, saveBytes, quitApp, isTauri, clipWrite } from './lib/platform';
   import Dropdown from './components/Dropdown.svelte';
   import StartPage from './components/StartPage.svelte';
   import InfoDialogs from './components/InfoDialogs.svelte';
@@ -56,6 +56,15 @@
         await new Promise((r) => setTimeout(r, 400));
         result.editor = !!document.querySelector('.cm-editor');
         result.tabs = docs.list.length;
+        // system clipboard through Rust (menus/context menus), pasted into the text editor
+        try {
+          const probe = 'Slaxx-Zwischenablage ✓ ' + Date.now();
+          await clipWrite(probe);
+          activeApi()?.exec('paste');
+          await new Promise((r) => setTimeout(r, 300));
+          const txt = new TextDecoder().decode(await activeApi()!.serialize('txt'));
+          result.clipboard = txt.includes(probe);
+        } catch (e) { result.clipboard = String(e); }
         newDoc('word');
         await new Promise((r) => setTimeout(r, 600));
         result.word = !!document.querySelector('.word-doc');
@@ -71,7 +80,7 @@
         const { invoke } = await import('@tauri-apps/api/core');
         const wrong = await invoke<string[]>('spell_check', { lang: 'de', words: ['Haus', 'Hauss'] }).catch((e) => [String(e)]);
         result.spell = wrong.length === 1 && wrong[0] === 'Hauss';
-        result.ok = result.spell === true && result.editor === true && result.word === true && result.calc === true && result.present === true && docs.list.length === 4;
+        result.ok = result.clipboard === true && result.spell === true && result.editor === true && result.word === true && result.calc === true && result.present === true && docs.list.length === 4;
       } catch (e) { result.error = String(e); }
       await saveBytes(smoke, new TextEncoder().encode(JSON.stringify(result)));
       await quitApp();

@@ -6,7 +6,7 @@
   import { settings, persist, toast } from '../../lib/state.svelte';
   import { t } from '../../lib/i18n';
   import { icon } from '../../lib/icons';
-  import { pickFiles } from '../../lib/platform';
+  import { pickFiles, clipRead, clipWrite } from '../../lib/platform';
   import type { MenuItem } from '../../lib/menu';
   import Popover from '../../components/Popover.svelte';
   import ContextMenu from '../../components/ContextMenu.svelte';
@@ -296,15 +296,24 @@
   // ---------------------------------------------------------------- clipboard
   async function paste() {
     try {
-      const txt = await navigator.clipboard.readText();
-      chain().insertContent(txt.replace(/\r\n?/g, '\n').split('\n').map((l) => ({ type: 'paragraph', content: l ? [{ type: 'text', text: l }] : [] }))).run();
+      const { text, html } = await clipRead();
+      if (!editor) return;
+      editor.commands.focus();
+      // same pipeline as Cmd+V: Word/LibreOffice/web HTML keeps its formatting
+      if (html) editor.view.pasteHTML(html);
+      else if (text) editor.view.pasteText(text.replace(/\r\n?/g, '\n'));
     } catch {
-      toast(settings.lang === 'de' ? 'Bitte Strg/⌘+V zum Einfügen benutzen.' : 'Please use Ctrl/⌘+V to paste.');
+      toast(settings.lang === 'de' ? 'Zwischenablage nicht verfügbar – bitte Strg/⌘+V benutzen.' : 'Clipboard not available – please use Ctrl/⌘+V.');
     }
   }
   function copy(cut: boolean) {
-    editor?.commands.focus();
-    document.execCommand(cut ? 'cut' : 'copy');
+    if (!editor) return;
+    const { state, view } = editor;
+    if (state.selection.empty) return;
+    const { dom, text } = view.serializeForClipboard(state.selection.content());
+    clipWrite(text, dom.innerHTML)
+      .then(() => { if (cut) editor?.chain().focus().deleteSelection().run(); else editor?.commands.focus(); })
+      .catch(() => { editor?.commands.focus(); document.execCommand(cut ? 'cut' : 'copy'); });
   }
 
   // ---------------------------------------------------------------- API for menus/saving
@@ -628,6 +637,7 @@
   <ContextMenu x={ctx.x} y={ctx.y} items={ctx.items} onclose={() => (ctx = null)} />
 {/if}
 
+<svelte:window onkeydown={(e) => { if (personalOpen && e.key === 'Escape') { e.preventDefault(); personalOpen = false; } }} />
 {#if personalOpen}
   <div class="modal-back" role="presentation" onmousedown={(e) => e.target === e.currentTarget && (personalOpen = false)}>
     <div class="modal small" role="dialog" aria-modal="true">

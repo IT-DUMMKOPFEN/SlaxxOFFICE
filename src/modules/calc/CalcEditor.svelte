@@ -5,6 +5,7 @@
   import { t } from '../../lib/i18n';
   import { icon } from '../../lib/icons';
   import type { MenuItem } from '../../lib/menu';
+  import { clipRead, clipWrite } from '../../lib/platform';
   import Popover from '../../components/Popover.svelte';
   import ContextMenu from '../../components/ContextMenu.svelte';
   import ColorPicker from '../word/ColorPicker.svelte';
@@ -200,8 +201,10 @@
   });
 
   // ---------------------------------------------------------------- selection & scrolling
+  let extendHead = { r: 0, c: 0 };
   function select(r: number, c: number, extend = false) {
     r = Math.max(0, r); c = Math.max(0, Math.min(c, geo.nCols + 50));
+    extendHead = { r, c };
     if (extend) {
       range = { r1: Math.min(sel.r, r), c1: Math.min(sel.c, c), r2: Math.max(sel.r, r), c2: Math.max(sel.c, c) };
       ensureVisible(r, c);
@@ -212,7 +215,6 @@
     selChart = null;
     ensureVisible(r, c);
   }
-  let extendHead = { r: 0, c: 0 };
   function move(dr: number, dc: number, extend: boolean) {
     const sh = sheet();
     const from = extend ? extendHead : sel;
@@ -452,6 +454,8 @@
     else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); fillDir('down'); }
     else if (mod && k.toLowerCase() === 'r') { e.preventDefault(); fillDir('right'); }
     else if (mod && k.toLowerCase() === 'f') { e.preventDefault(); find(); }
+    else if (mod && k.toLowerCase() === 'h') { e.preventDefault(); replaceAll(); }
+    else if (k === 'F3') { e.preventDefault(); find(e.shiftKey ? -1 : 1); }
     else if (mod && k === ';') { e.preventDefault(); startEdit(formatValue(Math.floor(Date.now() / 86400000) + 25569, 'DATE', lang)); }
     else if (!mod && !e.altKey && k.length === 1) { e.preventDefault(); startEdit(k); }
   }
@@ -605,16 +609,39 @@
     if (edit) { edit.text += local + '('; requestAnimationFrame(() => (edit?.bar ? barInput : cellInput)?.focus()); }
     else startEdit('=' + local + '(');
   }
-  async function find() {
-    const q = await promptUser(ct('findTitle'), ct('search').replace(' …', ''), '');
-    if (!q) return;
+  let lastFind = '';
+  async function find(dir = 0) {
+    let q = lastFind;
+    if (!dir || !q) {
+      q = (await promptUser(ct('findTitle'), ct('search').replace(' …', ''), lastFind)) ?? '';
+      if (!q) return;
+      lastFind = q;
+    }
     const sh = sheet();
     const hits: [number, number][] = [];
     for (const k of sh.cells.keys()) { const i = k.indexOf(':'); const r = +k.slice(0, i), c = +k.slice(i + 1); if (display(r, c).toLowerCase().includes(q.toLowerCase())) hits.push([r, c]); }
     hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const next = hits.find(([r, c]) => r > sel.r || (r === sel.r && c > sel.c)) ?? hits[0];
+    const next = dir < 0
+      ? [...hits].reverse().find(([r, c]) => r < sel.r || (r === sel.r && c < sel.c)) ?? hits[hits.length - 1]
+      : hits.find(([r, c]) => r > sel.r || (r === sel.r && c > sel.c)) ?? hits[0];
     if (!next) toast(ct('notFound', { q }));
     else select(next[0], next[1]);
+  }
+
+  async function replaceAll() {
+    const q = (await promptUser(ct('replaceTitle'), ct('search').replace(' …', ''), lastFind)) ?? '';
+    if (!q) return;
+    lastFind = q;
+    const r = await promptUser(ct('replaceTitle'), ct('replaceWith'), '');
+    if (r == null) return;
+    const src = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const has = new RegExp(src, 'i'), all = new RegExp(src, 'gi');
+    const match = (c: { f?: string; v?: unknown }) => !c.f && typeof c.v === 'string' && has.test(c.v);
+    let n = 0;
+    if ([...sheet().cells.values()].some(match)) mutate(() => {
+      for (const c of sheet().cells.values()) if (match(c)) { c.v = (c.v as string).replace(all, () => r); n++; }
+    });
+    toast(n ? ct('replaced', { n: String(n) }) : ct('notFound', { q }));
   }
 
   // ---------------------------------------------------------------- charts
@@ -702,10 +729,13 @@
     switch (cmd) {
       case 'undo': undo(); break;
       case 'redo': redo(); break;
-      case 'copy': case 'cut': sink.focus(); clip = copyRect(sheet(), range, (r, c) => display(r, c), wb.active, cmd === 'cut'); navigator.clipboard?.writeText(clip.text).catch(() => document.execCommand('copy')); break;
-      case 'paste': navigator.clipboard?.readText().then(pasteText).catch(() => toast(settings.lang === 'de' ? 'Bitte Strg/⌘+V zum Einfügen benutzen.' : 'Please use Ctrl/⌘+V to paste.')); break;
+      case 'copy': case 'cut': sink.focus(); clip = copyRect(sheet(), range, (r, c) => display(r, c), wb.active, cmd === 'cut'); clipWrite(clip.text).catch(() => document.execCommand('copy')); break;
+      case 'paste': sink.focus(); clipRead().then((c) => pasteText(c.text)).catch(() => toast(settings.lang === 'de' ? 'Zwischenablage nicht verfügbar – bitte Strg/⌘+V benutzen.' : 'Clipboard not available – please use Ctrl/⌘+V.')); break;
       case 'selectAll': { const u = usedRange(sheet()); if (u) range = u; break; }
-      case 'find': case 'replace': find(); break;
+      case 'find': find(); break;
+      case 'findNext': find(1); break;
+      case 'findPrev': find(-1); break;
+      case 'replace': replaceAll(); break;
       case 'bold': toggleStyle('b'); break;
       case 'italic': toggleStyle('i'); break;
       case 'underline': toggleStyle('u'); break;

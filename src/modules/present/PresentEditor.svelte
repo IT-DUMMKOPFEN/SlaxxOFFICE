@@ -2,16 +2,16 @@
   import { onMount, untrack } from 'svelte';
   import { apis, markDirty, newDoc, openDialog, saveDoc, exportDoc, type Doc } from '../../lib/docs.svelte';
   import { settings, toast } from '../../lib/state.svelte';
-  import { t } from '../../lib/i18n';
+  import { t, mk } from '../../lib/i18n';
   import { icon } from '../../lib/icons';
-  import { pickFiles } from '../../lib/platform';
+  import { pickFiles, clipRead, clipWrite } from '../../lib/platform';
   import type { MenuItem } from '../../lib/menu';
   import Popover from '../../components/Popover.svelte';
   import ContextMenu from '../../components/ContextMenu.svelte';
   import ColorPicker from '../word/ColorPicker.svelte';
   import SlideView from './SlideView.svelte';
   import Show from './Show.svelte';
-  import { type Presentation, type Slide, type El, type ShapeKind, type Transition, type Layout, newPresentation, makeSlide, uid, clonePres, THEME } from './model';
+  import { type Presentation, type Slide, type El, type ShapeKind, type Transition, type Layout, newPresentation, makeSlide, uid, clonePres, THEME, plainText } from './model';
   import { pt } from './i18n';
   import { importPresentation, exportPresentation } from './io';
   import { bytesToDataUrl, mimeFromName } from '../word/io/model';
@@ -131,7 +131,38 @@
     if (!selEls.length) return;
     mutate(() => { for (const e of selEls) Object.assign(e, patch); });
   }
-  function copyEls() { clipEls = JSON.parse(JSON.stringify($state.snapshot(selEls))); }
+  // elements stay in an internal clipboard; their text also goes to the system clipboard
+  let clipMark = '';
+  function copyEls() {
+    if (!selEls.length) return;
+    clipEls = JSON.parse(JSON.stringify($state.snapshot(selEls)));
+    clipMark = selEls.map((e) => plainText(e.html ?? '')).filter(Boolean).join('\n') || '\u200b';
+    clipWrite(clipMark).catch(() => {});
+  }
+  function cutEls() { copyEls(); deleteSelected(); }
+  const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  async function paste() {
+    let text = '';
+    try { text = (await clipRead()).text.replace(/\r\n?/g, '\n'); } catch { /* use internal clipboard */ }
+    if (editing) {
+      const node = stage.querySelector<HTMLElement>('.editing .tx-inner');
+      node?.focus();
+      if (text) document.execCommand('insertText', false, text);
+      return;
+    }
+    if (clipEls.length && (!text || text === clipMark)) { pasteEls(); return; }
+    if (!text.trim()) { if (clipEls.length) pasteEls(); return; }
+    // text from another program -> new text box
+    const lines = text.trim().split('\n');
+    const w = pres.w * 0.6, h = Math.min(pres.h * 0.8, 40 + lines.length * 30);
+    addEl({ type: 'text', x: (pres.w - w) / 2, y: (pres.h - h) / 2, w, h, html: lines.map((l) => `<p>${escHtml(l)}</p>`).join(''), fontSize: 24, color: THEME.text, align: 'left', valign: 'top' });
+  }
+  function duplicateEls() {
+    const keep = clipEls;
+    clipEls = JSON.parse(JSON.stringify($state.snapshot(selEls)));
+    pasteEls();
+    clipEls = keep;
+  }
   function pasteEls() {
     if (!clipEls.length) return;
     const copies = clipEls.map((e) => ({ ...JSON.parse(JSON.stringify(e)), id: uid(), x: e.x + 16, y: e.y + 16 }));
@@ -229,6 +260,26 @@
     }
   }
   function onUp() { if (drag?.moved) touched(); drag = null; }
+  function stageMenu(e: MouseEvent) {
+    const elNode = (e.target as HTMLElement).closest<HTMLElement>('.sel-el');
+    if (elNode?.classList.contains('editing')) return; // native menu while typing
+    e.preventDefault();
+    const id = elNode?.dataset.id;
+    if (id && !selected.includes(id)) { commitText(); selected = [id]; }
+    if (!id) { commitText(); selected = []; }
+    const has = selected.length > 0;
+    ctx = { x: e.clientX, y: e.clientY, items: [
+      { label: t('menu.cut'), icon: 'cut', kbd: `${mk()}+X`, disabled: !has, action: () => cutEls() },
+      { label: t('menu.copy'), icon: 'copy', kbd: `${mk()}+C`, disabled: !has, action: () => copyEls() },
+      { label: t('menu.paste'), icon: 'paste', kbd: `${mk()}+V`, action: () => paste() },
+      { label: pt('dupEl'), kbd: `${mk()}+D`, disabled: !has, action: () => duplicateEls() },
+      'sep',
+      { label: pt('front'), disabled: !has, action: () => arrange(true) },
+      { label: pt('back'), disabled: !has, action: () => arrange(false) },
+      'sep',
+      { label: pt('delete'), icon: 'x', disabled: !has, action: () => deleteSelected() },
+    ] };
+  }
   function onStageDown(e: MouseEvent) {
     if ((e.target as HTMLElement).closest('.sel-el')) return;
     commitText();
@@ -250,8 +301,9 @@
     else if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
     else if (mod && e.key.toLowerCase() === 'c' && selected.length) { e.preventDefault(); copyEls(); }
-    else if (mod && e.key.toLowerCase() === 'v' && clipEls.length) { e.preventDefault(); pasteEls(); }
-    else if (mod && e.key.toLowerCase() === 'd' && selected.length) { e.preventDefault(); copyEls(); pasteEls(); }
+    else if (mod && e.key.toLowerCase() === 'x' && selected.length) { e.preventDefault(); cutEls(); }
+    else if (mod && e.key.toLowerCase() === 'v') { e.preventDefault(); paste(); }
+    else if (mod && e.key.toLowerCase() === 'd' && selected.length) { e.preventDefault(); duplicateEls(); }
     else if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); selected = slide.els.map((x) => x.id); }
     else if (e.key.startsWith('Arrow') && selected.length) {
       e.preventDefault();
@@ -270,9 +322,14 @@
     switch (c) {
       case 'undo': undo(); break;
       case 'redo': redo(); break;
-      case 'copy': if (editing) document.execCommand('copy'); else copyEls(); break;
-      case 'cut': if (editing) document.execCommand('cut'); else { copyEls(); deleteSelected(); } break;
-      case 'paste': if (!editing) pasteEls(); break;
+      case 'copy': case 'cut': {
+        if (editing) {
+          const s = window.getSelection()?.toString() ?? '';
+          if (s) clipWrite(s).then(() => { if (c === 'cut') document.execCommand('delete'); }).catch(() => document.execCommand(c));
+        } else if (c === 'cut') cutEls(); else copyEls();
+        break;
+      }
+      case 'paste': paste(); break;
       case 'selectAll': selected = slide.els.map((x) => x.id); break;
       case 'newSlide': addSlide((arg as Layout) ?? 'titleContent'); break;
       case 'duplicateSlide': duplicateSlide(); break;
@@ -427,7 +484,7 @@
       <button class="thumb-add" onclick={() => addSlide('titleContent')}>{@html icon('plus')} {pt('newSlide')}</button>
     </aside>
     <div class="stage-col">
-      <div class="stage" bind:this={stage} role="presentation" onmousedown={onStageDown}>
+      <div class="stage" bind:this={stage} role="presentation" onmousedown={onStageDown} oncontextmenu={stageMenu}>
         {#if slide}
           <SlideView {slide} w={pres.w} h={pres.h} {scale} {selected} {editing} interactive cls="stage-slide"
             {onElDown} onElDbl={(e, el) => { e.stopPropagation(); startText(el); }}

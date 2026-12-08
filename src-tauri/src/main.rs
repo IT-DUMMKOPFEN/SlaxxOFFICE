@@ -3,6 +3,7 @@
 // files passed on start (or opened via Finder/Explorer) and the close guard.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod clip;
 mod spell;
 
 use std::collections::{HashMap, HashSet};
@@ -304,10 +305,46 @@ fn main() {
     #[cfg(target_os = "macos")]
     let builder = builder.enable_macos_default_menu(false);
     let app = builder
+        .setup(|_app| {
+            // macOS: WKWebView needs a native Edit menu, otherwise Cmd+C/V/X/A do nothing.
+            // Only clipboard items + app items – undo, find etc. stay with the web view.
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
+                let app: &tauri::App = _app;
+                let quit = MenuItemBuilder::with_id("slaxx-quit", "Quit SlaxxOFFICE").accelerator("CmdOrCtrl+Q").build(app)?;
+                let app_menu = SubmenuBuilder::new(app, "SlaxxOFFICE")
+                    .item(&PredefinedMenuItem::hide(app, None)?)
+                    .item(&PredefinedMenuItem::hide_others(app, None)?)
+                    .item(&PredefinedMenuItem::show_all(app, None)?)
+                    .separator()
+                    .item(&quit)
+                    .build()?;
+                let edit_menu = SubmenuBuilder::new(app, "Edit")
+                    .item(&PredefinedMenuItem::cut(app, None)?)
+                    .item(&PredefinedMenuItem::copy(app, None)?)
+                    .item(&PredefinedMenuItem::paste(app, None)?)
+                    .item(&PredefinedMenuItem::select_all(app, None)?)
+                    .build()?;
+                let window_menu = SubmenuBuilder::new(app, "Window")
+                    .item(&PredefinedMenuItem::minimize(app, None)?)
+                    .item(&PredefinedMenuItem::fullscreen(app, None)?)
+                    .build()?;
+                let menu = MenuBuilder::new(app).items(&[&app_menu, &edit_menu, &window_menu]).build()?;
+                app.set_menu(menu)?;
+                app.on_menu_event(|handle, ev| {
+                    if ev.id() == "slaxx-quit" {
+                        let _ = handle.emit("slaxx-close-requested", ());
+                    }
+                });
+            }
+            Ok(())
+        })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .manage(SpellState::default())
+        .manage(clip::ClipState::default())
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let state = window.state::<AppState>();
@@ -332,7 +369,9 @@ fn main() {
             spell_install_file,
             spell_check,
             spell_suggest,
-            spell_personal
+            spell_personal,
+            clip::clip_read,
+            clip::clip_write
         ])
         .build(tauri::generate_context!())
         .expect("error while building SlaxxOFFICE");

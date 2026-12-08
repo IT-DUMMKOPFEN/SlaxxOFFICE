@@ -3,7 +3,7 @@ import { settings } from '../../lib/state.svelte';
 
 const de = {
   newSlide: 'Neue Folie', layout: 'Layout', lTitle: 'Titelfolie', lTitleContent: 'Titel und Inhalt', lTwo: 'Zwei Inhalte', lSection: 'Abschnitt',
-  lTitleOnly: 'Nur Titel', lBlank: 'Leer', duplicate: 'Folie duplizieren', deleteSlide: 'Folie löschen', moveUp: 'Nach oben', moveDown: 'Nach unten',
+  lTitleOnly: 'Nur Titel', lBlank: 'Leer', duplicate: 'Folie duplizieren', dupEl: 'Duplizieren', deleteSlide: 'Folie löschen', moveUp: 'Nach oben', moveDown: 'Nach unten',
   textbox: 'Textfeld', image: 'Bild', shape: 'Form', rect: 'Rechteck', roundRect: 'Abgerundetes Rechteck', ellipse: 'Ellipse', triangle: 'Dreieck',
   arrow: 'Pfeil', line: 'Linie', star: 'Stern', diamond: 'Raute', fill: 'Füllung', stroke: 'Linienfarbe', noFill: 'Keine', front: 'In den Vordergrund',
   back: 'In den Hintergrund', delete: 'Löschen', background: 'Hintergrund', transition: 'Übergang', tNone: 'Kein Übergang', tFade: 'Überblenden',
@@ -17,7 +17,7 @@ const de = {
 type Key = keyof typeof de;
 const en: Record<Key, string> = {
   newSlide: 'New slide', layout: 'Layout', lTitle: 'Title slide', lTitleContent: 'Title and content', lTwo: 'Two content', lSection: 'Section header',
-  lTitleOnly: 'Title only', lBlank: 'Blank', duplicate: 'Duplicate slide', deleteSlide: 'Delete slide', moveUp: 'Move up', moveDown: 'Move down',
+  lTitleOnly: 'Title only', lBlank: 'Blank', duplicate: 'Duplicate slide', dupEl: 'Duplicate', deleteSlide: 'Delete slide', moveUp: 'Move up', moveDown: 'Move down',
   textbox: 'Text box', image: 'Picture', shape: 'Shape', rect: 'Rectangle', roundRect: 'Rounded rectangle', ellipse: 'Ellipse', triangle: 'Triangle',
   arrow: 'Arrow', line: 'Line', star: 'Star', diamond: 'Diamond', fill: 'Fill', stroke: 'Outline', noFill: 'None', front: 'Bring to front',
   back: 'Send to back', delete: 'Delete', background: 'Background', transition: 'Transition', tNone: 'No transition', tFade: 'Fade',

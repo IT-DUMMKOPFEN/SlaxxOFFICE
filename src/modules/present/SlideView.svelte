@@ -30,7 +30,7 @@
 <div class="slide-outer {cls}" style="width:{w * scale}px;height:{h * scale}px">
   <div class="slide" style="width:{w}px;height:{h}px;transform:scale({scale});background:{slide.bg}{slide.bgImage ? `;background-image:url(${slide.bgImage});background-size:cover;background-position:center` : ''}">
     {#each slide.els as el (el.id)}
-      <div class="sel-el t-{el.type}" class:selected={selected.includes(el.id)} class:editing={editing === el.id}
+      <div class="sel-el t-{el.type}" data-id={el.id} class:selected={selected.includes(el.id)} class:editing={editing === el.id}
         style="left:{el.x}px;top:{el.y}px;width:{el.w}px;height:{el.h}px;{el.rot ? `transform:rotate(${el.rot}deg);` : ''}"
         role="presentation"
         onmousedown={(e) => interactive && onElDown?.(e, el)}
@@ -49,7 +49,8 @@
             {#if editing === el.id}
               <div class="tx-inner" contenteditable="true" use:focusEdit={true} role="textbox" tabindex="0"
                 oninput={(e) => onTextInput?.(el, (e.currentTarget as HTMLElement).innerHTML)}
-                onmousedown={(e) => e.stopPropagation()}>{@html el.html ?? ''}</div>
+                onmousedown={(e) => e.stopPropagation()}
+                onpaste={(e) => { const tx = e.clipboardData?.getData('text/plain'); if (tx == null) return; e.preventDefault(); document.execCommand('insertText', false, tx.replace(/\r\n?/g, '\n')); }}>{@html el.html ?? ''}</div>
             {:else}
               <div class="tx-inner">{@html el.html ?? ''}</div>
             {/if}

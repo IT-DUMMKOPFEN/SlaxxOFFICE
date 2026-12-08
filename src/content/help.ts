@@ -128,6 +128,7 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
 <ul>
 <li><b>Ausfüllkästchen</b>: das kleine Quadrat unten rechts an der Auswahl ziehen – Zahlen- und Datumsreihen werden fortgesetzt, Formeln passen ihre Bezüge an. <kbd>Strg/⌘+D</kbd> füllt nach unten, <kbd>Strg/⌘+R</kbd> nach rechts.</li>
 <li>Kopieren, Ausschneiden und Einfügen funktioniert auch mit Excel, LibreOffice und dem Word Editor.</li>
+<li><b>Suchen</b> mit <kbd>Strg/⌘+F</kbd>, weitersuchen mit <kbd>F3</kbd> (rückwärts <kbd>⇧+F3</kbd>), <b>Ersetzen</b> mit <kbd>Strg/⌘+H</kbd> – ersetzt im aktuellen Blatt in allen Textzellen.</li>
 <li>Spaltenbreite und Zeilenhöhe an der Kopfzeile ziehen, <b>Doppelklick</b> passt die Breite automatisch an.</li>
 <li>Rechtsklick auf Zellen, Zeilen- oder Spaltenköpfe zum Einfügen und Löschen. Neue Blätter mit <b>+</b> unten, Rechtsklick auf einen Blattreiter zum Umbenennen, Löschen oder Verschieben.</li>
 </ul>
@@ -156,6 +157,7 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
 <ul>
 <li><b>Fill handle</b>: drag the small square at the bottom right of the selection – number and date series continue, formulas adjust their references. <kbd>Ctrl/⌘+D</kbd> fills down, <kbd>Ctrl/⌘+R</kbd> right.</li>
 <li>Copy, cut and paste also work with Excel, LibreOffice and the Word Editor.</li>
+<li><b>Find</b> with <kbd>Ctrl/⌘+F</kbd>, find next with <kbd>F3</kbd> (previous <kbd>⇧+F3</kbd>), <b>Replace</b> with <kbd>Ctrl/⌘+H</kbd> – replaces in all text cells of the current sheet.</li>
 <li>Drag the header edges to resize columns and rows, <b>double-click</b> to auto-fit the width.</li>
 <li>Right-click cells, row or column headers to insert and delete. Add sheets with <b>+</b> at the bottom, right-click a sheet tab to rename, delete or move it.</li>
 </ul>
@@ -185,6 +187,7 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
 <li>Einfügen: Textfeld, Bild und Formen – Rechteck, abgerundet, Ellipse, Dreieck, Raute, Pfeil, Stern, Linie. Füllung, Rahmenfarbe und -stärke stellst du in der Werkzeugleiste ein.</li>
 <li>Verschieben mit der Maus oder den Pfeiltasten (<kbd>⇧</kbd> = 10 pt), Größe an den Griffen. Elemente rasten an der Folienmitte und am Folienrand ein.</li>
 <li><b>Anordnen</b>: ganz nach vorn oder ganz nach hinten. <kbd>Strg/⌘+D</kbd> dupliziert, <kbd>Entf</kbd> löscht.</li>
+<li><b>Rechtsklick</b> auf ein Element: Ausschneiden, Kopieren, Einfügen, Duplizieren, Anordnen, Löschen. Text aus einem anderen Programm wird als neues Textfeld eingefügt; beim Bearbeiten eines Textes wird er ohne fremde Formatierung übernommen.</li>
 </ul>
 <h4>Übergänge</h4>
 <p>Bewusst einfach gehalten: <b>Keiner</b>, <b>Überblenden</b>, <b>Schieben</b>, <b>Wischen</b> und <b>Zoom</b>. „Für alle Folien“ übernimmt den Übergang überall. Die Übergänge werden in .pptx und .odp gespeichert und funktionieren auch in PowerPoint und Impress.</p>
@@ -213,6 +216,7 @@ export const HELP: { id: string; icon: string; de: [string, string]; en: [string
 <li>Insert a text box, a picture and shapes – rectangle, rounded, ellipse, triangle, diamond, arrow, star, line. Set fill, line colour and width in the toolbar.</li>
 <li>Move with the mouse or the arrow keys (<kbd>⇧</kbd> = 10 pt), resize with the handles. Elements snap to the slide centre and edges.</li>
 <li><b>Arrange</b>: bring to front or send to back. <kbd>Ctrl/⌘+D</kbd> duplicates, <kbd>Del</kbd> deletes.</li>
+<li><b>Right-click</b> an element: cut, copy, paste, duplicate, arrange, delete. Text from another program is pasted as a new text box; while editing text it is inserted without foreign formatting.</li>
 </ul>
 <h4>Transitions</h4>
 <p>Kept simple on purpose: <b>None</b>, <b>Fade</b>, <b>Push</b>, <b>Wipe</b> and <b>Zoom</b>. “Apply to all slides” uses the transition everywhere. Transitions are saved in .pptx and .odp and also work in PowerPoint and Impress.</p>
@@ -260,6 +264,7 @@ export const SHORTCUTS: { de: string; en: string; keys: string }[] = [
   { de: 'Word: Seitenumbruch', en: 'Word: page break', keys: 'Mod+Enter' },
   { de: 'Kalkulator: Zelle bearbeiten', en: 'Calculator: edit cell', keys: 'F2' },
   { de: 'Kalkulator: Nach unten / rechts ausfüllen', en: 'Calculator: fill down / right', keys: 'Mod+D / Mod+R' },
+  { de: 'Kalkulator: Ersetzen / Weitersuchen', en: 'Calculator: replace / find next', keys: 'Mod+H / F3' },
   { de: 'Kalkulator: Heutiges Datum', en: 'Calculator: today\'s date', keys: 'Mod+;' },
   { de: 'Kalkulator: An Datenrand springen', en: 'Calculator: jump to data edge', keys: 'Mod+Pfeil / Mod+arrow' },
   { de: 'Presenter: Vorführen von vorn / ab hier', en: 'Presenter: show from start / from here', keys: 'F5 / ⇧+F5' },

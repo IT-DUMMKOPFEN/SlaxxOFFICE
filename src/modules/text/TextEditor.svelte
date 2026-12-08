@@ -18,6 +18,7 @@
   import { t } from '../../lib/i18n';
   import { icon } from '../../lib/icons';
   import { caseMenu, linesMenu } from '../../lib/commands';
+  import { clipRead, clipWrite } from '../../lib/platform';
   import Dropdown from '../../components/Dropdown.svelte';
   import { LANGS, langById, detectLang } from './languages';
   import { decode, encode, ENCODINGS, type Encoding, type Eol } from './encoding';
@@ -121,10 +122,10 @@
 
   async function paste() {
     try {
-      const txt = await navigator.clipboard.readText();
-      view.dispatch(view.state.replaceSelection(txt));
+      const { text } = await clipRead();
+      if (text) view.dispatch(view.state.replaceSelection(text.replace(/\r\n?/g, '\n')), { scrollIntoView: true });
     } catch {
-      toast(settings.lang === 'de' ? 'Bitte Strg/⌘+V zum Einfügen benutzen.' : 'Please use Ctrl/⌘+V to paste.');
+      toast(settings.lang === 'de' ? 'Zwischenablage nicht verfügbar – bitte Strg/⌘+V benutzen.' : 'Clipboard not available – please use Ctrl/⌘+V.');
     }
     view.focus();
   }
@@ -133,7 +134,7 @@
     const st = view.state;
     const text = st.selection.ranges.map((r) => st.sliceDoc(r.from, r.to)).join('\n');
     if (!text) return;
-    navigator.clipboard.writeText(text).catch(() => document.execCommand(cut ? 'cut' : 'copy'));
+    clipWrite(text).catch(() => document.execCommand(cut ? 'cut' : 'copy'));
     if (cut) view.dispatch(st.replaceSelection(''));
     view.focus();
   }

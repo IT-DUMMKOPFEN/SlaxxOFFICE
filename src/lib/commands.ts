@@ -1,7 +1,7 @@
 // SlaxxOFFICE – menus and global shortcuts
 import { t, mk } from './i18n';
 import { settings, persist, dialogs } from './state.svelte';
-import { docs, newDoc, openDialog, openPath, saveDoc, closeDoc, activeDoc, activeApi, cycleTab, askUser } from './docs.svelte';
+import { docs, newDoc, openDialog, openPath, saveDoc, closeDoc, activeDoc, activeApi, cycleTab, askUser, ask } from './docs.svelte';
 import { quitApp, baseName } from './platform';
 import type { MenuItem } from './menu';
 import { wt } from '../modules/word/i18n';
@@ -9,7 +9,17 @@ import { SPELL_LANGS } from './spell';
 import { ct } from '../modules/calc/i18n';
 import { pt } from '../modules/present/i18n';
 
-export const exec = (cmd: string, arg?: unknown) => activeApi()?.exec(cmd, arg);
+/** Run a command on the active document (menus). Afterwards the keyboard goes back to the
+ *  document, unless the command opened a dialog or moved the focus itself. */
+export function exec(cmd: string, arg?: unknown) {
+  const r = activeApi()?.exec(cmd, arg);
+  setTimeout(() => {
+    const a = document.activeElement as HTMLElement | null;
+    if (ask.open || dialogs.open) return;
+    if (!a || a === document.body || a.closest('.menubar, .menu-list, .dd')) activeApi()?.focus();
+  }, 0);
+  return r;
+}
 
 export function setTheme(theme: 'dark' | 'light') {
   settings.theme = theme;
@@ -24,7 +34,12 @@ export function setLang(lang: 'de' | 'en') {
   persist();
 }
 export function zoom(d: number) {
-  settings.fontSize = d === 0 ? 14 : Math.max(8, Math.min(40, settings.fontSize + d));
+  const kind = activeDoc()?.kind;
+  const pct = (v: number) => (d === 0 ? 100 : Math.max(50, Math.min(200, Math.round(v / 10) * 10 + d * 10)));
+  if (kind === 'word') settings.wordZoom = pct(settings.wordZoom);
+  else if (kind === 'calc') settings.calcZoom = pct(settings.calcZoom);
+  else if (kind === 'present') return; // the slide always fits the window
+  else settings.fontSize = d === 0 ? 14 : Math.max(8, Math.min(40, settings.fontSize + d));
   persist();
 }
 
@@ -73,8 +88,9 @@ export function fileMenu(): MenuItem[] {
 }
 
 export function editMenu(): MenuItem[] {
-  const has = !!activeDoc();
-  return [
+  const kind = activeDoc()?.kind;
+  const has = !!kind;
+  const items: MenuItem[] = [
     { label: t('menu.undo'), icon: 'undo', kbd: `${mk()}+Z`, disabled: !has, action: () => exec('undo') },
     { label: t('menu.redo'), icon: 'redo', kbd: `${mk()}+Y`, disabled: !has, action: () => exec('redo') },
     'sep',
@@ -89,6 +105,10 @@ export function editMenu(): MenuItem[] {
     { label: t('menu.findPrev'), kbd: '⇧+F3', disabled: !has, action: () => exec('findPrev') },
     { label: t('menu.gotoLine'), icon: 'goto', kbd: `${mk()}+G`, disabled: !has, action: () => exec('gotoLine') },
   ];
+  // only what the active module can do
+  if (kind === 'present') return items.slice(0, 7);
+  if (kind === 'word' || kind === 'calc') return items.slice(0, -1);
+  return items;
 }
 
 export function caseMenu(): MenuItem[] {
@@ -139,9 +159,9 @@ export function textMenu(): MenuItem[] {
 }
 
 export function viewMenu(): MenuItem[] {
-  const textActive = activeDoc()?.kind === 'text';
+  const kind = activeDoc()?.kind;
   const toggle = (k: 'wrap' | 'lineNumbers' | 'showWhitespace') => () => { settings[k] = !settings[k]; persist(); };
-  return [
+  const items: MenuItem[] = [
     { label: t('menu.day'), icon: 'sun', checked: settings.theme === 'light', action: () => setTheme('light') },
     { label: t('menu.night'), icon: 'moon', checked: settings.theme === 'dark', action: () => setTheme('dark') },
     {
@@ -150,15 +170,21 @@ export function viewMenu(): MenuItem[] {
         { label: 'English', checked: settings.lang === 'en', action: () => setLang('en') },
       ],
     },
+  ];
+  if (kind === 'text') items.push(
     'sep',
-    { label: t('menu.wrap'), icon: 'wrap', kbd: 'Alt+Z', checked: settings.wrap, disabled: !textActive, action: toggle('wrap') },
-    { label: t('menu.lineNumbers'), icon: 'lines', checked: settings.lineNumbers, disabled: !textActive, action: toggle('lineNumbers') },
-    { label: t('menu.whitespace'), icon: 'whitespace', checked: settings.showWhitespace, disabled: !textActive, action: toggle('showWhitespace') },
+    { label: t('menu.wrap'), icon: 'wrap', kbd: 'Alt+Z', checked: settings.wrap, action: toggle('wrap') },
+    { label: t('menu.lineNumbers'), icon: 'lines', checked: settings.lineNumbers, action: toggle('lineNumbers') },
+    { label: t('menu.whitespace'), icon: 'whitespace', checked: settings.showWhitespace, action: toggle('showWhitespace') },
+  );
+  // the presenter slide always fits the window – no zoom there
+  if (kind !== 'present') items.push(
     'sep',
     { label: t('menu.zoomIn'), icon: 'zoomIn', kbd: `${mk()}++`, action: () => zoom(1) },
     { label: t('menu.zoomOut'), icon: 'zoomOut', kbd: `${mk()}+-`, action: () => zoom(-1) },
     { label: t('menu.zoomReset'), kbd: `${mk()}+0`, action: () => zoom(0) },
-  ];
+  );
+  return items;
 }
 
 export function helpMenu(): MenuItem[] {
@@ -176,6 +202,11 @@ export function handleGlobalKey(e: KeyboardEvent) {
   const mod = e.metaKey || e.ctrlKey;
   const k = e.key.toLowerCase();
   if (e.key === 'F1') { e.preventDefault(); dialogs.open = 'help'; return; }
+  if (ask.open) {
+    // question/input dialog: Esc cancels, other shortcuts wait until it is closed
+    if (e.key === 'Escape') { e.preventDefault(); ask.resolve?.(ask.buttons.find((b) => b.id === 'cancel')?.id ?? ask.buttons[0]?.id ?? 'cancel'); }
+    return;
+  }
   if (e.key === 'Escape' && dialogs.open) { dialogs.open = null; return; }
   if (!mod) return;
   if (k === 'n' && !e.shiftKey) { e.preventDefault(); newDoc(activeDoc()?.kind ?? 'text'); }

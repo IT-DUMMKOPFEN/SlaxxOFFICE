@@ -104,3 +104,32 @@ export async function openExternal(url: string) {
     await openUrl(url);
   } else window.open(url, '_blank');
 }
+
+// ------------------------------------------------------------------ clipboard
+// Menus and context menus use the system clipboard through Rust: the web clipboard API
+// shows an extra "Paste" confirmation on macOS. Browser build falls back to navigator.clipboard.
+export interface ClipContent { text: string; html: string | null }
+
+export async function clipRead(): Promise<ClipContent> {
+  if (isTauri) {
+    const c = await invoke<{ text: string | null; html: string | null }>('clip_read');
+    return { text: c.text ?? '', html: c.html ?? null };
+  }
+  try {
+    const item = (await navigator.clipboard.read())[0];
+    const get = async (t: string) => (item?.types.includes(t) ? await (await item.getType(t)).text() : '');
+    return { text: await get('text/plain'), html: (await get('text/html')) || null };
+  } catch {
+    return { text: await navigator.clipboard.readText(), html: null };
+  }
+}
+
+export async function clipWrite(text: string, html?: string | null): Promise<void> {
+  if (isTauri) return invoke('clip_write', { text, html: html ?? null });
+  if (html && typeof ClipboardItem !== 'undefined') {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/plain': new Blob([text], { type: 'text/plain' }),
+      'text/html': new Blob([html], { type: 'text/html' }),
+    })]);
+  } else await navigator.clipboard.writeText(text);
+}

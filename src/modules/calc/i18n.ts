@@ -15,7 +15,7 @@ const de = {
   count: 'Anzahl', min: 'Minimum', max: 'Maximum', fillDown: 'Nach unten ausfüllen', fillRight: 'Nach rechts ausfüllen', clear: 'Inhalt löschen',
   clearFormat: 'Formatierung löschen', freeze: 'Fenster fixieren', unfreeze: 'Fixierung aufheben', selectData: 'Bitte zuerst Daten markieren.',
   csvSep: 'Trennzeichen', fontSize: 'Schriftgröße', zoom: 'Zoom', copyDown: 'Kopieren', valign: 'Vertikal', autofit: 'Optimale Spaltenbreite',
-  findTitle: 'Suchen', notFound: '„{q}“ nicht gefunden.', insertFn: 'Funktion', search: 'Suchen …',
+  findTitle: 'Suchen', notFound: '„{q}“ nicht gefunden.', replaceTitle: 'Ersetzen', replaceWith: 'Ersetzen durch', replaced: '{n} Zelle(n) ersetzt.', insertFn: 'Funktion', search: 'Suchen …',
 };
 type Key = keyof typeof de;
 const en: Record<Key, string> = {
@@ -32,7 +32,7 @@ const en: Record<Key, string> = {
   count: 'Count', min: 'Minimum', max: 'Maximum', fillDown: 'Fill down', fillRight: 'Fill right', clear: 'Clear contents',
   clearFormat: 'Clear formatting', freeze: 'Freeze panes', unfreeze: 'Unfreeze panes', selectData: 'Please select data first.',
   csvSep: 'Separator', fontSize: 'Font size', zoom: 'Zoom', copyDown: 'Copy', valign: 'Vertical', autofit: 'Autofit column width',
-  findTitle: 'Find', notFound: '“{q}” not found.', insertFn: 'Function', search: 'Search …',
+  findTitle: 'Find', notFound: '“{q}” not found.', replaceTitle: 'Replace', replaceWith: 'Replace with', replaced: '{n} cell(s) replaced.', insertFn: 'Function', search: 'Search …',
 };
 
 export function ct(k: Key, p?: Record<string, string | number>): string {
